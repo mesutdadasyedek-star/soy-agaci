@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soy Ağacı</title>
+<style>
+/* ================= TEMALAR ================= */
+body[data-theme="parchment"]{
+  --stage-a:#f7eed8; --stage-b:#d6bd8c;
+  --texture:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.16  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --texture-op:.55; --texture-blend:multiply; --texture-size:300px 300px;
+  --card:#fdf7e7; --card2:#f0e2bf; --card-border:#b8955a; --frame-op:.6;
+  --text:#3b2a1a; --muted:#7a6248; --accent:#8b5a2b; --accent2:#b8862f; --on-accent:#fdf7e7;
+  --link:#a08050; --link-w:2.6px; --link-hl:#b03a2e;
+  --male:#5a7898; --male2:#2f4a68; --female:#b0607a; --female2:#7a3349; --other:#8a7f6a; --other2:#5e5545;
+  --shadow:rgba(90,60,20,.28); --glow:rgba(184,134,47,.65);
+  --tag-bg:#8b5a2b; --tag-text:#fdf7e7;
+  --ui-bg:rgba(253,247,231,.85); --ui-border:rgba(160,120,60,.38); --btn-bg:rgba(255,255,255,.45); --btn-hover:rgba(184,149,90,.22);
+  --panel-bg:#fbf4e2; --input-bg:#fffaf0;
+  --heart-d:inline; --leaf-d:none;
+  --font-head:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  --font-body:Georgia,"Times New Roman",serif;
+  --font-ui:"Palatino Linotype","Book Antiqua",Georgia,serif;
+}
+body[data-theme="dark"]{
+  --stage-a:#1e2a5c; --stage-b:#04060e;
+  --texture:radial-gradient(1.3px 1.3px at 30px 40px, rgba(255,255,255,.95), transparent),
+            radial-gradient(1px 1px at 150px 90px, rgba(200,220,255,.85), transparent),
+            radial-gradient(1.6px 1.6px at 90px 200px, rgba(255,255,255,.75), transparent),
+            radial-gradient(1px 1px at 220px 160px, rgba(255,230,255,.75), transparent),
+            radial-gradient(1.2px 1.2px at 200px 20px, rgba(255,255,255,.65), transparent),
+            radial-gradient(1px 1px at 60px 120px, rgba(190,210,255,.6), transparent);
+  --texture-op:.8; --texture-blend:screen; --texture-size:260px 260px;
+  --card:#1b2650; --card2:#0f1630; --card-border:rgba(130,160,255,.38); --frame-op:0;
+  --text:#eef2ff; --muted:#98a4cc; --accent:#7c9cff; --accent2:#c792ff; --on-accent:#0a0f1f;
+  --link:#5a76e6; --link-w:2.2px; --link-hl:#9fe8ff;
+  --male:#4ea3ff; --male2:#2a4fc7; --female:#ff79b0; --female2:#a8327f; --other:#a3acc9; --other2:#5d6688;
+  --shadow:rgba(0,0,0,.6); --glow:rgba(124,156,255,.85);
+  --tag-bg:#7c9cff; --tag-text:#0a0f1f;
+  --ui-bg:rgba(18,25,52,.74); --ui-border:rgba(130,160,255,.24); --btn-bg:rgba(255,255,255,.05); --btn-hover:rgba(124,156,255,.2);
+  --panel-bg:rgba(15,22,46,.96); --input-bg:rgba(255,255,255,.06);
+  --heart-d:inline; --leaf-d:none;
+  --font-head:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --font-body:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --font-ui:"Segoe UI",system-ui,sans-serif;
+}
+body[data-theme="nature"]{
+  --stage-a:#f9fdf2; --stage-b:#c9ddac;
+  --texture:radial-gradient(circle at 20px 20px, rgba(110,150,70,.10) 2px, transparent 3px);
+  --texture-op:1; --texture-blend:normal; --texture-size:40px 40px;
+  --card:#ffffff; --card2:#eef6e2; --card-border:#a6c47f; --frame-op:0;
+  --text:#26341c; --muted:#6a7d58; --accent:#4e7a33; --accent2:#d9902f; --on-accent:#ffffff;
+  --link:#8a6a45; --link-w:4px; --link-hl:#4e7a33;
+  --male:#3f86a8; --male2:#2a5c78; --female:#d0707f; --female2:#a14858; --other:#8a9a7a; --other2:#5d6b50;
+  --shadow:rgba(50,80,20,.22); --glow:rgba(78,122,51,.6);
+  --tag-bg:#e2eed2; --tag-text:#3d6327;
+  --ui-bg:rgba(255,255,255,.84); --ui-border:rgba(110,150,70,.32); --btn-bg:#ffffff; --btn-hover:#eef5e3;
+  --panel-bg:#fbfdf7; --input-bg:#ffffff;
+  --heart-d:none; --leaf-d:inline;
+  --font-head:"Trebuchet MS","Segoe UI",sans-serif;
+  --font-body:"Trebuchet MS","Segoe UI",sans-serif;
+  --font-ui:"Segoe UI",system-ui,sans-serif;
+}
+
+/* ================= GENEL ================= */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:var(--font-ui);color:var(--text);background:var(--stage-b);-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,var(--stage-a) 0%,var(--stage-b) 100%);transition:background .6s}
+#stage::before{content:"";position:absolute;inset:0;background-image:var(--texture);background-size:var(--texture-size);opacity:var(--texture-op);mix-blend-mode:var(--texture-blend);pointer-events:none}
+#tree{position:relative;width:100%;height:100%;display:block;cursor:grab;touch-action:none;user-select:none}
+#tree.dragging{cursor:grabbing}
+
+/* ---- Üst çubuk ---- */
+.topbar{position:fixed;top:14px;left:14px;right:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--ui-bg);border:1px solid var(--ui-border);border-radius:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px var(--shadow);z-index:30}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:21px;font-weight:700;color:var(--accent);margin-right:4px;white-space:nowrap}
+.brand svg{width:28px;height:28px}
+.btn{border:1px solid var(--ui-border);background:var(--btn-bg);color:var(--text);padding:7px 12px;border-radius:10px;cursor:pointer;font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:background .2s,transform .1s;white-space:nowrap}
+.btn:hover{background:var(--btn-hover)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:#c0392b;border-color:rgba(192,57,43,.4)}
+.btn.icon{padding:7px 10px}
+.seg{display:flex;border:1px solid var(--ui-border);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:7px 12px;cursor:pointer;color:var(--text);font:inherit;font-size:14px}
+.seg button.active{background:var(--accent);color:var(--on-accent)}
+.depth{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.depth select{background:var(--input-bg);color:var(--text);border:1px solid var(--ui-border);border-radius:8px;padding:5px 4px;font:inherit;font-size:13px}
+.search{position:relative}
+.search input{width:210px;background:var(--input-bg);color:var(--text);border:1px solid var(--ui-border);border-radius:10px;padding:8px 12px 8px 32px;font:inherit;font-size:14px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.search .ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.55;pointer-events:none}
+.results{position:absolute;top:calc(100% + 6px);left:0;width:280px;background:var(--panel-bg);border:1px solid var(--ui-border);border-radius:12px;box-shadow:0 14px 40px var(--shadow);overflow:hidden;display:none;z-index:40}
+.results.show{display:block}
+.res{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer}
+.res:hover,.res.sel{background:var(--btn-hover)}
+.res small{margin-left:auto;color:var(--muted)}
+.res.empty{color:var(--muted);cursor:default}
+.swatches{display:flex;gap:7px;align-items:center}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid var(--ui-border);cursor:pointer;padding:0}
+.swatch.active{outline:2px solid var(--accent);outline-offset:2px}
+.sw-parchment{background:linear-gradient(135deg,#f5e8c8,#b8955a)}
+.sw-dark{background:linear-gradient(135deg,#2a3a7a,#0a0f1f 60%,#c792ff)}
+.sw-nature{background:linear-gradient(135deg,#e6f2d4,#4e7a33)}
+.spacer{flex:1}
+.menu-wrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:230px;background:var(--panel-bg);border:1px solid var(--ui-border);border-radius:12px;box-shadow:0 14px 40px var(--shadow);padding:6px;display:none;z-index:40}
+.menu.show{display:block}
+.menu button{display:flex;width:100%;gap:10px;align-items:center;background:none;border:0;color:var(--text);font:inherit;font-size:14px;padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left}
+.menu button:hover{background:var(--btn-hover)}
+.tree-btn{font-family:var(--font-head);font-weight:600;max-width:240px}
+.tree-btn #treeName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree-btn .caret{opacity:.6;font-size:11px}
+.tree-menu{left:0;right:auto;min-width:270px;max-height:70vh;overflow-y:auto}
+.tree-menu button.cur{background:var(--btn-hover);font-weight:600}
+.tree-menu .tchk{width:14px;color:var(--accent)}
+.tree-menu .tname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree-menu small{color:var(--muted);font-size:12px;white-space:nowrap}
+.menu hr{border:0;border-top:1px solid var(--ui-border);margin:5px 4px}
+
+/* ---- Yakınlaştırma ---- */
+.zoombar{position:fixed;left:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:20}
+.zoombar .btn{width:42px;height:42px;justify-content:center;padding:0;font-size:18px;background:var(--ui-bg);backdrop-filter:blur(10px);box-shadow:0 6px 18px var(--shadow)}
+#caption{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);font-family:var(--font-head);font-size:20px;color:var(--accent);background:var(--ui-bg);border:1px solid var(--ui-border);padding:8px 22px;border-radius:999px;backdrop-filter:blur(10px);box-shadow:0 6px 18px var(--shadow);z-index:20;pointer-events:none;white-space:nowrap;letter-spacing:.3px}
+.hint{position:fixed;right:14px;bottom:18px;font-size:12px;color:var(--muted);z-index:5;opacity:.85;pointer-events:none}
+
+/* ---- Kişi paneli ---- */
+.panel{position:fixed;top:var(--top,84px);right:14px;bottom:14px;width:380px;background:var(--panel-bg);border:1px solid var(--ui-border);border-radius:20px;box-shadow:0 20px 50px var(--shadow);transform:translateX(calc(100% + 40px));transition:transform .45s cubic-bezier(.22,1,.36,1);z-index:25;overflow-y:auto;overflow-x:hidden}
+.panel.open{transform:none}
+.p-hero{position:relative;text-align:center;padding:28px 20px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 16%,transparent),transparent)}
+.p-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--ui-border);background:var(--btn-bg);color:var(--text);cursor:pointer;font-size:16px}
+.p-photo{width:124px;height:124px;border-radius:50%;margin:0 auto 12px;padding:4px;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 10px 30px var(--shadow)}
+.p-photo img,.p-photo .p-av{width:100%;height:100%;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:40px;font-family:var(--font-head);color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));border:3px solid var(--panel-bg)}
+.p-photo.dead img{filter:grayscale(.85)}
+.p-photo .p-svg{width:100%;height:100%;border-radius:50%;display:block;border:3px solid var(--panel-bg);box-sizing:border-box}
+.mini-av svg{width:100%;height:100%;display:block}
+.bw-css{filter:grayscale(1) contrast(1.08)}
+.g-m{--g1:var(--male);--g2:var(--male2)} .g-f{--g1:var(--female);--g2:var(--female2)} .g-u{--g1:var(--other);--g2:var(--other2)}
+.p-hero h2{margin:0;font-family:var(--font-head);font-size:25px;line-height:1.2}
+.p-years{color:var(--muted);margin-top:4px;font-size:15px}
+.p-age{display:inline-block;margin-top:8px;font-size:12.5px;padding:3px 11px;border-radius:999px;background:var(--tag-bg);color:var(--tag-text)}
+.p-body{padding:4px 20px 24px}
+.p-sec{margin-top:18px}
+.p-sec h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600}
+.info{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px}
+.info dt{color:var(--muted)} .info dd{margin:0}
+.notes{white-space:pre-wrap;font-size:14.5px;line-height:1.55;background:var(--input-bg);border:1px solid var(--ui-border);border-radius:12px;padding:10px 12px}
+.fam{margin-bottom:10px}
+.fam-label{font-size:13px;color:var(--muted);margin-bottom:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;border-radius:999px;border:1px solid var(--ui-border);background:var(--btn-bg);color:var(--text);cursor:pointer;font:inherit;font-size:13.5px}
+.chip:hover{background:var(--btn-hover)}
+.mini-av{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:11px;background:linear-gradient(135deg,var(--g1),var(--g2));overflow:hidden;flex:none}
+.mini-av img{width:100%;height:100%;object-fit:cover}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions .btn{justify-content:center}
+.actions .wide{grid-column:1/-1}
+.relbox select{width:100%;background:var(--input-bg);color:var(--text);border:1px solid var(--ui-border);border-radius:10px;padding:8px;font:inherit;font-size:14px}
+.relres{margin-top:10px;font-size:15px;line-height:1.5;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent);border-left:4px solid var(--accent);display:none}
+.relres.show{display:block}
+.relres b{color:var(--accent)}
+
+/* ---- Modal ---- */
+.modal-back{position:fixed;inset:0;background:rgba(10,10,20,.42);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal-back.show{display:flex;animation:fade .25s}
+.modal{width:560px;max-width:100%;max-height:calc(100vh - 32px);overflow-y:auto;background:var(--panel-bg);border:1px solid var(--ui-border);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:22px 24px;animation:rise .35s cubic-bezier(.22,1,.36,1)}
+.modal h3{margin:0 0 16px;font-family:var(--font-head);font-size:23px;color:var(--accent)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.form .full{grid-column:1/-1}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+.form input[type=text],.form textarea,.form select{background:var(--input-bg);color:var(--text);border:1px solid var(--ui-border);border-radius:10px;padding:9px 11px;font:inherit;font-size:14.5px;outline:none;width:100%}
+.form input:focus,.form textarea:focus,.form select:focus{border-color:var(--accent)}
+.form textarea{min-height:80px;resize:vertical}
+.radios{display:flex;gap:8px}
+.radios label{flex-direction:row;align-items:center;gap:6px;color:var(--text);font-size:14px;border:1px solid var(--ui-border);padding:7px 12px;border-radius:10px;cursor:pointer;background:var(--input-bg)}
+.radios label:has(input:checked){border-color:var(--accent);background:var(--btn-hover)}
+.check{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--text)!important;font-size:14px!important}
+.photo-pick{display:flex;align-items:center;gap:14px}
+.photo-prev{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;overflow:hidden;flex:none;box-shadow:0 6px 16px var(--shadow)}
+.photo-prev img{width:100%;height:100%;object-fit:cover}
+.existing{padding:12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 9%,transparent);border:1px dashed var(--ui-border)}
+.form.use-existing .newonly{display:none}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.err{color:#c0392b;font-size:13px;min-height:16px;margin-top:8px}
+
+/* ---- Boş durum ---- */
+.empty{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:10;pointer-events:none}
+.empty.show{display:flex}
+.empty-card{pointer-events:auto;text-align:center;background:var(--ui-bg);border:1px solid var(--ui-border);border-radius:24px;padding:36px 40px;box-shadow:0 20px 60px var(--shadow);backdrop-filter:blur(12px);max-width:440px;animation:rise .5s cubic-bezier(.22,1,.36,1)}
+.empty-card h2{font-family:var(--font-head);color:var(--accent);margin:12px 0 8px;font-size:26px}
+.empty-card p{color:var(--muted);margin:0 0 22px;line-height:1.5}
+.empty-card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+.btn.save{position:relative}
+.btn.save.dirty::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#e67e22;border:2px solid var(--panel-bg);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.25)}}
+.menu .status{font-size:12px;color:var(--muted);padding:6px 10px 4px;line-height:1.4}
+.menu kbd{margin-left:auto;font-size:11px;color:var(--muted);font-family:inherit}
+.sub{color:var(--muted);font-size:14px;line-height:1.5;margin:-6px 0 16px}
+.bk-list{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto}
+.bk{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--ui-border);border-radius:12px;background:var(--input-bg)}
+.bk b{display:block;font-size:14.5px}
+.bk small{color:var(--muted);font-size:12.5px}
+.bk-btns{margin-left:auto;display:flex;gap:6px}
+.toast{position:fixed;left:50%;top:90px;transform:translate(-50%,-20px);background:var(--panel-bg);color:var(--text);border:1px solid var(--ui-border);padding:11px 18px;border-radius:12px;box-shadow:0 12px 30px var(--shadow);z-index:60;opacity:0;transition:.3s;pointer-events:none;font-size:14px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{border-color:#c0392b}
+
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}}
+
+@media (max-width:900px){
+  .panel{left:10px;right:10px;width:auto;top:auto;height:62vh;transform:translateY(calc(100% + 30px))}
+  .search input{width:150px}
+  .hint{display:none}
+  #caption{font-size:15px;bottom:70px}
+}
+</style>
+
+<!-- SVG içindeki çizim stilleri (PNG dışa aktarımına da gömülür) -->
+<style id="svgStyles">
+.link{fill:none;stroke:var(--link);stroke-width:var(--link-w);stroke-linecap:round;stroke-linejoin:round;opacity:.9;transition:opacity .3s,stroke .3s;animation:fadeIn .7s .3s backwards}
+.link.dashed{stroke-dasharray:5 7;opacity:.55;stroke-width:2px}
+.couple{fill:none;stroke:var(--accent2);stroke-width:2.6px;stroke-linecap:round;transition:opacity .3s;animation:fadeIn .7s .3s backwards}
+.couple.dashed{stroke-dasharray:5 7;opacity:.5;stroke:var(--muted)}
+.knot{animation:fadeIn .7s .4s backwards;transition:opacity .3s}
+.knot circle{fill:var(--card);stroke:var(--accent2);stroke-width:2px}
+.knot .heart{fill:var(--accent2);display:var(--heart-d)}
+.knot .leaf{fill:var(--accent);display:var(--leaf-d)}
+.card{cursor:pointer;transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .45s}
+.card.leaving{opacity:0;pointer-events:none}
+.card-inner{transform-box:fill-box;transform-origin:50% 50%;transition:transform .25s ease}
+.card-inner.pop{animation:popIn .65s cubic-bezier(.22,1,.36,1) backwards}
+.card:hover .card-inner{transform:translateY(-5px) scale(1.035)}
+.card-bg{fill:url(#cardGrad);stroke:var(--card-border);stroke-width:1.5px;filter:url(#shadow)}
+.card-frame{fill:none;stroke:var(--card-border);stroke-width:1px;opacity:var(--frame-op)}
+.focus .card-bg{stroke:var(--accent);stroke-width:3px;filter:url(#glow)}
+.photo-ring{fill:none;stroke-width:3.5px}
+.ring-m{stroke:var(--male)} .ring-f{stroke:var(--female)} .ring-u{stroke:var(--other)}
+.photo-halo{fill:var(--card);opacity:.9}
+.initials{fill:#fff;font-family:var(--font-head);font-size:30px;font-weight:600;text-anchor:middle;dominant-baseline:central;letter-spacing:1px}
+.name{fill:var(--text);font-family:var(--font-head);font-size:17.5px;font-weight:700;text-anchor:middle}
+.surname{fill:var(--text);font-family:var(--font-body);font-size:12.5px;text-anchor:middle;letter-spacing:1.6px;opacity:.85}
+.years{fill:var(--muted);font-family:var(--font-body);font-size:13px;text-anchor:middle}
+.tag-bg{fill:var(--tag-bg)}
+.tag-text{fill:var(--tag-text);font-family:var(--font-body);font-size:11.5px;font-weight:600;text-anchor:middle;dominant-baseline:central;letter-spacing:.3px}
+.deceased .photo-img{filter:url(#gray)}
+.avatar-svg.bw{filter:url(#bw)}
+.deceased .card-bg{opacity:.93}
+.ribbon path{fill:var(--muted);opacity:.8}
+.more circle,.more rect{fill:var(--accent);stroke:var(--card);stroke-width:2px}
+.more path{fill:none;stroke:var(--on-accent);stroke-width:2px;stroke-linecap:round;stroke-linejoin:round}
+.more text{fill:var(--on-accent);font-family:var(--font-body);font-size:11px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.add-card .card-bg{fill:var(--card);fill-opacity:.35;stroke:var(--muted);stroke-dasharray:7 6;filter:none}
+.add-circle{fill:none;stroke:var(--accent);stroke-width:2px;stroke-dasharray:4 4}
+.add-plus{stroke:var(--accent);stroke-width:3px;stroke-linecap:round}
+.add-label{fill:var(--accent);font-family:var(--font-head);font-size:15px;font-weight:600;text-anchor:middle}
+.add-card:hover .card-bg{fill-opacity:.7}
+.dimmed .card:not(.hl){opacity:.33}
+.dimmed .link:not(.hl),.dimmed .couple:not(.hl),.dimmed .knot:not(.hl){opacity:.12}
+.link.hl{stroke:var(--link-hl);stroke-width:calc(var(--link-w) + 1.6px);opacity:1}
+.title-main{fill:var(--accent);font-family:var(--font-head);font-size:40px;font-weight:700;text-anchor:middle}
+.title-sub{fill:var(--muted);font-family:var(--font-body);font-size:16px;text-anchor:middle;letter-spacing:2px}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.6) translateY(20px)}}
+</style>
+</head>
+<body data-theme="parchment">
+
+<div id="stage">
+  <svg id="tree" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--card)"/><stop offset="1" style="stop-color:var(--card2)"/>
+      </linearGradient>
+      <linearGradient id="grad-m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--male)"/><stop offset="1" style="stop-color:var(--male2)"/></linearGradient>
+      <linearGradient id="grad-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--female)"/><stop offset="1" style="stop-color:var(--female2)"/></linearGradient>
+      <linearGradient id="grad-u" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--other)"/><stop offset="1" style="stop-color:var(--other2)"/></linearGradient>
+      <radialGradient id="bgGrad" cx="50%" cy="40%" r="75%"><stop offset="0" style="stop-color:var(--stage-a)"/><stop offset="1" style="stop-color:var(--stage-b)"/></radialGradient>
+      <filter id="shadow" x="-25%" y="-20%" width="150%" height="155%">
+        <feDropShadow dx="0" dy="7" stdDeviation="8" style="flood-color:var(--shadow)" flood-opacity="1"/>
+      </filter>
+      <filter id="glow" x="-35%" y="-30%" width="170%" height="165%">
+        <feDropShadow dx="0" dy="0" stdDeviation="13" style="flood-color:var(--glow)" flood-opacity="1"/>
+      </filter>
+      <filter id="gray"><feColorMatrix type="saturate" values="0.12"/></filter>
+      <clipPath id="clipCircle" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>
+      <clipPath id="avClip"><circle cx="50" cy="50" r="50"/></clipPath>
+      <filter id="bw" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.1" intercept="-0.04"/><feFuncG type="linear" slope="1.1" intercept="-0.04"/><feFuncB type="linear" slope="1.1" intercept="-0.04"/></feComponentTransfer></filter>
+    </defs>
+    <g id="viewport">
+      <g id="links"></g>
+      <g id="cards"></g>
+    </g>
+  </svg>
+</div>
+
+<!-- Üst çubuk -->
+<div class="topbar" id="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="6" r="3.2"/><circle cx="7" cy="25" r="3.2"/><circle cx="25" cy="25" r="3.2"/><circle cx="16" cy="25" r="3.2"/><path d="M16 9.2v6M16 15.2c-9 0-9 4-9 6.6M16 15.2c9 0 9 4 9 6.6M16 15.2v6.6"/></svg>
+  </div>
+  <div class="menu-wrap">
+    <button class="btn tree-btn" id="treeBtn" title="Soy ağaçlarım: değiştir, yeni oluştur">🌳 <span id="treeName">Soy Ağacım</span> <span class="caret">▾</span></button>
+    <div class="menu tree-menu" id="treeMenu"></div>
+  </div>
+  <button class="btn icon" id="backBtn" title="Geri (önceki kişi)" disabled>←</button>
+  <div class="seg" id="modeSeg">
+    <button data-mode="focus" class="active" title="Seçili kişi ortada; üstte ataları, altta torunları">Kişi Odaklı</button>
+    <button data-mode="tree" title="En eski atadan itibaren tüm soy">Tüm Soy</button>
+  </div>
+  <div class="depth" id="depthBox">
+    Yukarı <select id="upSel"></select>
+    Aşağı <select id="downSel"></select>
+  </div>
+  <div class="search">
+    <span class="ico">🔍</span>
+    <input id="searchIn" type="text" placeholder="Kişi ara…" autocomplete="off">
+    <div class="results" id="results"></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="swatches" id="swatches" title="Tema">
+    <button class="swatch sw-parchment" data-theme="parchment" title="Parşömen"></button>
+    <button class="swatch sw-dark" data-theme="dark" title="Gece"></button>
+    <button class="swatch sw-nature" data-theme="nature" title="Doğa"></button>
+  </div>
+  <button class="btn primary" id="addBtn">＋ Kişi</button>
+  <button class="btn save" id="saveBtn" title="Kaydet (Ctrl+S)">💾 Kaydet</button>
+  <button class="btn" id="pngBtn" title="Ağacı resim olarak indir">🖼 PNG</button>
+  <div class="menu-wrap">
+    <button class="btn icon" id="menuBtn" title="Diğer">⋯</button>
+    <div class="menu" id="menu">
+      <div class="status" id="fileStatus"></div>
+      <button data-m="save">💾 Kaydet <kbd>Ctrl+S</kbd></button>
+      <button data-m="saveas">📁 Farklı kaydet…</button>
+      <button data-m="open">📂 Dosyadan aç…</button>
+      <button data-m="backups">🕘 Yedek geçmişi…</button>
+      <hr>
+      <button data-m="newtree">🌳 Yeni soy ağacı…</button>
+      <button data-m="portraits" id="portraitItem">🧑 Otomatik portreler: Açık</button>
+      <button data-m="sample">👪 Örnek aileyi aç</button>
+      <button data-m="clear">🗑 Bu ağaçtaki tüm kişileri sil</button>
+    </div>
+  </div>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+
+<div class="zoombar">
+  <button class="btn" id="zIn" title="Yakınlaştır">＋</button>
+  <button class="btn" id="zOut" title="Uzaklaştır">−</button>
+  <button class="btn" id="zFit" title="Sığdır">⤢</button>
+</div>
+<div id="caption"></div>
+<div class="hint">Sürükle: gezin · Tekerlek: yakınlaştır · Kart: kişiyi aç</div>
+
+<aside class="panel" id="panel"></aside>
+
+<div class="modal-back" id="modalBack"><div class="modal" id="modal"></div></div>
+
+<div class="empty" id="empty">
+  <div class="empty-card">
+    <svg viewBox="0 0 32 32" width="64" height="64" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"><circle cx="16" cy="6" r="3.2"/><circle cx="7" cy="25" r="3.2"/><circle cx="25" cy="25" r="3.2"/><circle cx="16" cy="25" r="3.2"/><path d="M16 9.2v6M16 15.2c-9 0-9 4-9 6.6M16 15.2c9 0 9 4 9 6.6M16 15.2v6.6"/></svg>
+    <h2 id="emptyTitle">Soy ağacınızı oluşturun</h2>
+    <p>İlk kişiyi (örneğin kendinizi) ekleyin, ardından kartlardaki “＋” alanlarıyla anne, baba, eş ve çocukları ekleyerek ağacı büyütün.</p>
+    <div class="row">
+      <button class="btn primary" id="emptyAdd">＋ İlk kişiyi ekle</button>
+      <button class="btn" id="emptyOpen">📂 Kayıtlı dosyayı aç</button>
+      <button class="btn" id="emptyNewTree">🌳 Başka bir soy ağacı oluştur</button>
+      <button class="btn" id="emptySample">Örnek aileyi göster</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= SABİTLER ================= */
+const W=172, H=212, SG=26, HG=34, VG=104, ROW=H+VG;
+const STORE='soyagaci.v1';
+const SVGNS='http://www.w3.org/2000/svg';
+const THEME_VARS=['--stage-a','--stage-b','--card','--card2','--card-border','--frame-op','--text','--muted','--accent','--accent2','--on-accent','--link','--link-w','--link-hl','--male','--male2','--female','--female2','--other','--other2','--shadow','--glow','--tag-bg','--tag-text','--heart-d','--leaf-d','--font-head','--font-body'];
+
+/* ================= DURUM ================= */
+let state=defaults();
+let fileHandle=null;
+let lastLayout={nodes:[],links:[]};
+let panelId=null;
+const navHistory=[];
+const cam={x:0,y:0,k:1};
+let camAnim=null;
+
+const $=s=>document.querySelector(s);
+const svg=$('#tree'), viewport=$('#viewport'), linkLayer=$('#links'), cardLayer=$('#cards');
+const nodeEls=new Map();
+
+function uid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function blankPerson(o){return Object.assign({id:uid(),firstName:'',lastName:'',gender:'',birth:'',death:'',deceased:false,birthPlace:'',occupation:'',notes:'',photo:'',fatherId:null,motherId:null,spouseIds:[]},o||{});}
+function defaults(){return {people:{},focusId:null,theme:'parchment',mode:'focus',up:3,down:3,v2:true};}
+
+/* ---- Tarayıcı içi veritabanı (IndexedDB): soy ağaçları + yedek geçmişi ---- */
+const DB={
+  db:null,
+  open(){
+    return new Promise((res,rej)=>{
+      if(!window.indexedDB) return rej(new Error('IndexedDB yok'));
+      const r=indexedDB.open('soyagaci',1);
+      r.onupgradeneeded=()=>{const d=r.result; d.createObjectStore('kv'); d.createObjectStore('backups',{keyPath:'id',autoIncrement:true});};
+      r.onsuccess=()=>{DB.db=r.result;res();};
+      r.onerror=()=>rej(r.error);
+    });
+  },
+  tx(store,mode,fn){
+    return new Promise((res,rej)=>{
+      if(!DB.db) return rej(new Error('DB kapalı'));
+      const t=DB.db.transaction(store,mode), req=fn(t.objectStore(store));
+      let out; if(req) req.onsuccess=()=>{out=req.result;};
+      t.oncomplete=()=>res(out); t.onerror=t.onabort=()=>rej(t.error);
+    });
+  },
+  get:k=>DB.tx('kv','readonly',s=>s.get(k)),
+  set:(k,v)=>DB.tx('kv','readwrite',s=>s.put(v,k)),
+  del:k=>DB.tx('kv','readwrite',s=>s.delete(k)),
+  addBackup:b=>DB.tx('backups','readwrite',s=>s.add(b)),
+  listBackups:()=>DB.tx('backups','readonly',s=>s.getAll()),
+  getBackup:id=>DB.tx('backups','readonly',s=>s.get(id)),
+  delBackup:id=>DB.tx('backups','readwrite',s=>s.delete(id))
+};
+
+/* ---- Soy ağaçları kütüphanesi ---- */
+let trees={}, activeId=null;
+const DEFAULT_TREE='Soy Ağacım';
+const tuid=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const activeTree=()=>trees[activeId]||null;
+function hashOf(obj){
+  const s=JSON.stringify(obj); let h=5381;
+  for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0;
+  return s.length+':'+h;
+}
+const hashPeople=()=>hashOf(state.people);
+function newTreeObj(name,people,focusId){
+  people=people||{};
+  const t={id:tuid(),name:(name||DEFAULT_TREE).trim(),people,focusId:people[focusId]?focusId:(Object.keys(people)[0]||null),created:Date.now(),updated:Date.now(),savedHash:null};
+  if(!Object.keys(people).length) t.savedHash=hashOf({});
+  trees[t.id]=t; return t;
+}
+function syncTree(){const t=activeTree(); if(!t) return; t.people=state.people; t.focusId=state.focusId; t.updated=Date.now();}
+function librarySnapshot(){return {v:3,theme:state.theme,mode:state.mode,up:state.up,down:state.down,portraits:state.portraits,activeId,trees};}
+function togglePortraits(){
+  state.portraits=!portraitsOn(); save(); render(); if(panelId) renderPanel();
+  toast(portraitsOn()?'Otomatik portreler açıldı':'Otomatik portreler kapatıldı');
+}
+const safeName=s=>(s||'soyagaci').replace(/[\\/:*?"<>|]+/g,'').trim()||'soyagaci';
+
+let saveWarned=false, persistT=null;
+function save(){
+  syncTree();
+  let ok=false;
+  try{localStorage.setItem(STORE,JSON.stringify(librarySnapshot()));ok=true;}catch(e){}
+  clearTimeout(persistT);
+  persistT=setTimeout(()=>{
+    DB.set('library',JSON.parse(JSON.stringify(librarySnapshot()))).catch(()=>{
+      if(!ok&&!saveWarned){saveWarned=true;toast('Tarayıcı otomatik kaydetmeye izin vermiyor. Lütfen “Kaydet” ile dosyaya kaydedin.',true);}
+    });
+  },300);
+  updateSaveUI(); renderTreeMenu();
+}
+const isDirty=()=>{const t=activeTree();return !!t&&t.savedHash!==hashPeople();};
+function updateSaveUI(){
+  const b=$('#saveBtn'); if(!b) return;
+  const d=isDirty()&&allPeople().length>0;
+  b.classList.toggle('dirty',d);
+  b.title=(d?'Kaydedilmemiş değişiklikler var — ':'Tüm değişiklikler kaydedildi — ')+(fileHandle?`Dosya: ${fileHandle.name}`:'Kaydet')+' (Ctrl+S)';
+  const t=activeTree();
+  $('#fileStatus').innerHTML=(t?`Soy ağacı: <b>${esc(t.name)}</b><br>`:'')+(fileHandle?`Kayıt dosyası: <b>${esc(fileHandle.name)}</b>`:(window.showSaveFilePicker?'Henüz bir kayıt dosyası seçilmedi.':'Kayıtlar “İndirilenler” klasörüne iner.'));
+}
+function setFileHandle(h){
+  fileHandle=h||null;
+  if(h) DB.set('fileHandle:'+activeId,h).catch(()=>{}); else DB.del('fileHandle:'+activeId).catch(()=>{});
+}
+function exportData(){const t=activeTree();return {app:'soyagaci',version:1,treeName:t?t.name:'',exportedAt:new Date().toISOString(),focusId:state.focusId,people:state.people};}
+async function addBackup(label){
+  const n=allPeople().length; if(!n) return;
+  const t=activeTree();
+  try{
+    await DB.addBackup({date:Date.now(),label,count:n,treeId:t&&t.id,treeName:t&&t.name,data:JSON.parse(JSON.stringify({focusId:state.focusId,people:state.people}))});
+    const list=(await DB.listBackups()).sort((a,b)=>b.date-a.date);
+    for(const old of list.slice(60)) await DB.delBackup(old.id);
+  }catch(e){}
+}
+async function ensurePerm(h){
+  const o={mode:'readwrite'};
+  if(await h.queryPermission(o)==='granted') return true;
+  return await h.requestPermission(o)==='granted';
+}
+async function saveNow(saveAs){
+  if(!allPeople().length){toast('Kaydedilecek kişi yok.');return;}
+  const t=activeTree(), base=safeName(t.name);
+  const text=JSON.stringify(exportData(),null,2);
+  let where='';
+  if(window.showSaveFilePicker){
+    try{
+      if(!fileHandle||saveAs){
+        const h=await showSaveFilePicker({suggestedName:base+'.json',types:[{description:'Soy ağacı kaydı',accept:{'application/json':['.json']}}]});
+        setFileHandle(h);
+      }
+      if(!(await ensurePerm(fileHandle))) throw new Error('izin yok');
+      const w=await fileHandle.createWritable(); await w.write(text); await w.close();
+      where=fileHandle.name;
+    }catch(e){
+      if(e&&e.name==='AbortError') return;
+      setFileHandle(null);
+      download(new Blob([text],{type:'application/json'}),`${base}-${today()}.json`);
+      where='İndirilenler klasörü';
+    }
+  } else {
+    download(new Blob([text],{type:'application/json'}),`${base}-${today()}.json`);
+    where='İndirilenler klasörü';
+  }
+  await addBackup('Kayıt');
+  t.savedHash=hashPeople(); save();
+  toast(`✓ “${t.name}” kaydedildi → ${where}`);
+}
+function cleanPeople(data){
+  let ppl=data&&data.people; if(!ppl) throw new Error('geçersiz');
+  if(Array.isArray(ppl)){const m={};ppl.forEach(x=>{m[x.id]=x;});ppl=m;}
+  const clean={};
+  Object.values(ppl).forEach(x=>{ if(x&&x.id) clean[x.id]=blankPerson(x); });
+  if(!Object.keys(clean).length) throw new Error('boş');
+  return clean;
+}
+async function switchTree(id,handle){
+  if(!trees[id]) return;
+  syncTree();
+  activeId=id; const t=trees[id];
+  state.people=t.people; state.focusId=t.focusId; navHistory.length=0;
+  if(handle!==undefined) setFileHandle(handle);
+  else { fileHandle=null; try{fileHandle=(await DB.get('fileHandle:'+id))||null;}catch(e){} }
+  closePanel(); save(); render({frame:true});
+}
+/* Dosyadaki ağacı açar: mevcut ağaç boşsa onun içine, değilse yeni bir soy ağacı olarak */
+async function loadDataAsTree(data,fallbackName,handle){
+  const clean=cleanPeople(data);
+  const name=(data.treeName||fallbackName||DEFAULT_TREE).trim();
+  const cur=activeTree(); let t;
+  if(cur&&!Object.keys(cur.people).length){
+    t=cur; t.people=clean; if(data.treeName||cur.name===DEFAULT_TREE) t.name=name;
+    t.focusId=clean[data.focusId]?data.focusId:Object.keys(clean)[0];
+  } else t=newTreeObj(name,clean,data.focusId);
+  t.savedHash=hashOf(clean);
+  activeId=null;            // syncTree'nin eski veriyi geri yazmasını önle
+  await switchTree(t.id,handle);
+  return t;
+}
+async function openFile(){
+  if(window.showOpenFilePicker){
+    try{
+      const [h]=await showOpenFilePicker({types:[{description:'Soy ağacı kaydı',accept:{'application/json':['.json']}}]});
+      const data=JSON.parse(await (await h.getFile()).text());
+      const t=await loadDataAsTree(data,h.name.replace(/\.json$/i,''),h);
+      toast(`“${t.name}” açıldı`);
+    }catch(e){ if(e&&e.name==='AbortError') return; toast('Dosya okunamadı: geçerli bir soy ağacı kaydı değil.',true); }
+  } else $('#importFile').click();
+}
+async function openBackups(){
+  let list=[];
+  try{list=(await DB.listBackups()).sort((a,b)=>b.date-a.date);}catch(e){}
+  const fmt=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  modal.innerHTML=`<h3>🕘 Yedek Geçmişi</h3>
+    <p class="sub">Her “Kaydet” işleminde ve silme, açma ya da geri yükleme öncesinde otomatik yedek alınır. Tüm soy ağaçlarının son 60 yedeği bu tarayıcıda saklanır.</p>
+    <div class="bk-list">${list.length?list.map(b=>`<div class="bk"><div><b>${esc(b.treeName||'Soy ağacı')}</b><small>${fmt(b.date)} · ${esc(b.label)} · ${b.count} kişi</small></div>
+      <div class="bk-btns"><button class="btn" data-restore="${b.id}">Geri yükle</button><button class="btn icon" data-dl="${b.id}" title="Dosya olarak indir">⤓</button><button class="btn icon danger" data-del="${b.id}" title="Yedeği sil">✕</button></div></div>`).join('')
+      :'<div class="fam-label">Henüz yedek yok. “Kaydet” düğmesine bastığınızda ilk yedek oluşur.</div>'}</div>
+    <div class="modal-foot"><button class="btn" id="bkClose">Kapat</button></div>`;
+  modalBack.classList.add('show');
+  modal.querySelector('#bkClose').onclick=closeModal;
+  modal.querySelector('.bk-list').onclick=async e=>{
+    const r=e.target.closest('[data-restore]'), d=e.target.closest('[data-dl]'), x=e.target.closest('[data-del]');
+    if(r){
+      const b=await DB.getBackup(+r.dataset.restore); if(!b) return;
+      const name=b.treeName||(activeTree()&&activeTree().name)||DEFAULT_TREE;
+      if(!confirm(`“${name}” — ${fmt(b.date)} tarihli yedek (${b.count} kişi) geri yüklensin mi?\nAğacın şu anki hali önce yedeklenir.`)) return;
+      const clean=cleanPeople(b.data);
+      let t=b.treeId?trees[b.treeId]:activeTree();
+      if(t){
+        if(t.id!==activeId) await switchTree(t.id);
+        await addBackup('Geri yüklemeden önce otomatik yedek');
+        state.people=clean; state.focusId=clean[b.data.focusId]?b.data.focusId:Object.keys(clean)[0]; navHistory.length=0;
+        closePanel(); save(); render({frame:true});
+      } else {
+        t=newTreeObj(name,clean,b.data.focusId);
+        activeId=null; await switchTree(t.id,null);
+      }
+      closeModal(); toast(`“${t.name}” yedekten geri yüklendi`);
+    } else if(d){
+      const b=await DB.getBackup(+d.dataset.dl); if(!b) return;
+      download(new Blob([JSON.stringify(Object.assign({app:'soyagaci',version:1,treeName:b.treeName||'',exportedAt:new Date(b.date).toISOString()},b.data),null,2)],{type:'application/json'}),`${safeName(b.treeName)}-yedek-${new Date(b.date).toISOString().slice(0,16).replace(/[:T]/g,'-')}.json`);
+    } else if(x){
+      if(!confirm('Bu yedek kalıcı olarak silinsin mi?')) return;
+      await DB.delBackup(+x.dataset.del); openBackups();
+    }
+  };
+}
+
+/* ---- Soy ağacı seçici ---- */
+function renderTreeMenu(){
+  const m=$('#treeMenu'); if(!m) return;
+  const list=Object.values(trees).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+  m.innerHTML=`<div class="status">Soy ağaçlarım (${list.length})</div>`+
+    list.map(t=>`<button data-tree="${t.id}" class="${t.id===activeId?'cur':''}"><span class="tchk">${t.id===activeId?'✓':''}</span><span class="tname">${esc(t.name)}</span><small>${Object.keys(t.people||{}).length} kişi</small></button>`).join('')+
+    `<hr><button data-tm="new">＋ Yeni soy ağacı</button><button data-tm="rename">✎ Adını değiştir</button><button data-tm="delete">🗑 Bu soy ağacını sil</button>`;
+  const t=activeTree(); $('#treeName').textContent=t?t.name:'';
+}
+function openNameModal(title,initial,okText,onOk){
+  modal.innerHTML=`<h3>${title}</h3>
+    <div class="form"><label class="full">Soy ağacının adı<input type="text" id="t_name" value="${esc(initial)}" placeholder="örn. Dadaş Ailesi" maxlength="60"></label></div>
+    <div class="err" id="t_err"></div>
+    <div class="modal-foot"><button class="btn" id="t_cancel">İptal</button><button class="btn primary" id="t_ok">${okText}</button></div>`;
+  modalBack.classList.add('show');
+  const inp=modal.querySelector('#t_name');
+  setTimeout(()=>{inp.focus();inp.select();},60);
+  const ok=()=>{const v=inp.value.trim(); if(!v){modal.querySelector('#t_err').textContent='Lütfen bir ad girin.';return;} closeModal(); onOk(v);};
+  modal.querySelector('#t_ok').onclick=ok;
+  modal.querySelector('#t_cancel').onclick=closeModal;
+  modal.onkeydown=e=>{if(e.key==='Enter') ok();};
+}
+function createTreeFlow(){
+  openNameModal('🌳 Yeni Soy Ağacı','','Oluştur',async name=>{
+    const t=newTreeObj(name);
+    await switchTree(t.id,null);
+    toast(`“${name}” oluşturuldu ve kaydedildi`);
+  });
+}
+function renameTreeFlow(){
+  const t=activeTree(); if(!t) return;
+  openNameModal('✎ Soy Ağacının Adını Değiştir',t.name,'Kaydet',name=>{t.name=name; save(); updateChrome(); toast('Ad değiştirildi');});
+}
+async function deleteTreeFlow(){
+  const t=activeTree(); if(!t) return;
+  const n=Object.keys(state.people).length;
+  if(!confirm(`“${t.name}” soy ağacı${n?` ve içindeki ${n} kişi`:''} silinecek.\n${n?'Silmeden önce otomatik yedek alınır; “Yedek geçmişi”nden geri getirebilirsiniz.\n':''}\nDevam edilsin mi?`)) return;
+  await addBackup('Soy ağacı silinmeden önce otomatik yedek');
+  DB.del('fileHandle:'+t.id).catch(()=>{});
+  delete trees[t.id]; activeId=null;
+  let next=Object.values(trees).sort((a,b)=>b.updated-a.updated)[0];
+  if(!next) next=newTreeObj(DEFAULT_TREE);
+  await switchTree(next.id);
+  toast(`“${t.name}” silindi`);
+}
+
+function makeSample(){
+  const ppl={};
+  const add=(id,o)=>{ppl[id]=blankPerson(Object.assign({id},o));};
+  add('s1',{firstName:'Hüseyin',lastName:'Yılmaz',gender:'m',birth:'1921',death:'1994',birthPlace:'Trabzon',occupation:'Çiftçi'});
+  add('s2',{firstName:'Fatma',lastName:'Yılmaz',gender:'f',birth:'1926',death:'2003',birthPlace:'Trabzon'});
+  add('s3',{firstName:'Mehmet',lastName:'Kaya',gender:'m',birth:'1923',death:'1991',birthPlace:'Erzurum',occupation:'Öğretmen'});
+  add('s4',{firstName:'Zeynep',lastName:'Kaya',gender:'f',birth:'1929',death:'2012',birthPlace:'Erzurum'});
+  add('s5',{firstName:'Ali',lastName:'Yılmaz',gender:'m',birth:'1948',death:'2019',fatherId:'s1',motherId:'s2',birthPlace:'Trabzon',occupation:'İnşaat Mühendisi'});
+  add('s6',{firstName:'Ayşe',lastName:'Yılmaz',gender:'f',birth:'1952',fatherId:'s3',motherId:'s4',birthPlace:'Erzurum',occupation:'Hemşire'});
+  add('s7',{firstName:'Elif',lastName:'Demir',gender:'f',birth:'1951',fatherId:'s1',motherId:'s2',birthPlace:'Trabzon'});
+  add('s8',{firstName:'Hasan',lastName:'Demir',gender:'m',birth:'1949'});
+  add('s9',{firstName:'Murat',lastName:'Kaya',gender:'m',birth:'1956',fatherId:'s3',motherId:'s4'});
+  add('s10',{firstName:'Ahmet',lastName:'Yılmaz',gender:'m',birth:'1975',fatherId:'s5',motherId:'s6',birthPlace:'İstanbul',occupation:'Mimar',notes:'Örnek kişi. Bu örnek aile ayrı bir soy ağacıdır; sol üstteki ağaç menüsünden kendi ağaçlarınıza geçebilir veya bu ağacı silebilirsiniz.'});
+  add('s11',{firstName:'Deniz',lastName:'Yılmaz',gender:'f',birth:'1978',occupation:'Doktor'});
+  add('s12',{firstName:'Selin',lastName:'Arslan',gender:'f',birth:'1980',fatherId:'s5',motherId:'s6'});
+  add('s13',{firstName:'Kerem',lastName:'Arslan',gender:'m',birth:'1977'});
+  add('s14',{firstName:'Can',lastName:'Demir',gender:'m',birth:'1982',fatherId:'s8',motherId:'s7'});
+  add('s15',{firstName:'Ege',lastName:'Yılmaz',gender:'m',birth:'2005',fatherId:'s10',motherId:'s11'});
+  add('s16',{firstName:'Defne',lastName:'Yılmaz',gender:'f',birth:'2009',fatherId:'s10',motherId:'s11'});
+  add('s17',{firstName:'Mira',lastName:'Arslan',gender:'f',birth:'2011',fatherId:'s13',motherId:'s12'});
+  [['s1','s2'],['s3','s4'],['s5','s6'],['s7','s8'],['s10','s11'],['s12','s13']].forEach(([a,b])=>{ppl[a].spouseIds.push(b);ppl[b].spouseIds.push(a);});
+  return {people:ppl,focusId:'s10'};
+}
+
+/* ================= VERİ YARDIMCILARI ================= */
+const P=id=>id?state.people[id]:null;
+const allPeople=()=>Object.values(state.people);
+const fullName=p=>p?([p.firstName,p.lastName].filter(Boolean).join(' ')||'İsimsiz'):'';
+const yearOf=s=>{const m=String(s||'').match(/(\d{4})/);return m?+m[1]:null;};
+const isDead=p=>!!(p&&(p.deceased||p.death));
+const gcls=p=>p&&p.gender==='m'?'m':p&&p.gender==='f'?'f':'u';
+const initials=p=>(((p.firstName||'?')[0]||'')+((p.lastName||'')[0]||'')).toLocaleUpperCase('tr');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const cap=s=>s?s.charAt(0).toLocaleUpperCase('tr')+s.slice(1):s;
+function yearsText(p){
+  const b=yearOf(p.birth), d=yearOf(p.death);
+  if(b&&d) return b+' – '+d;
+  if(b) return isDead(p)?b+' – ?':'d. '+b;
+  if(d) return '? – '+d;
+  return isDead(p)?'Vefat etti':'';
+}
+function ageText(p){
+  const b=yearOf(p.birth), d=yearOf(p.death);
+  if(b&&d) return (d-b)+' yaşında vefat etti';
+  if(b&&!isDead(p)) return (new Date().getFullYear()-b)+' yaşında';
+  return '';
+}
+function byBirth(a,b){
+  const ya=yearOf(P(a).birth)??9999, yb=yearOf(P(b).birth)??9999;
+  return ya-yb||fullName(P(a)).localeCompare(fullName(P(b)),'tr');
+}
+function childrenOf(id){return allPeople().filter(c=>c.fatherId===id||c.motherId===id).map(c=>c.id).sort(byBirth);}
+function spousesOf(id){const p=P(id);return p?(p.spouseIds||[]).filter(s=>P(s)):[];}
+function parentsOf(id){const p=P(id);return p?[p.fatherId,p.motherId].filter(x=>x&&P(x)):[];}
+function siblingsOf(id){
+  const p=P(id); if(!p) return [];
+  return allPeople().filter(o=>o.id!==id&&((p.fatherId&&o.fatherId===p.fatherId)||(p.motherId&&o.motherId===p.motherId))).map(o=>o.id).sort(byBirth);
+}
+function otherParent(kid,id){const k=P(kid);return k.fatherId===id?k.motherId:k.fatherId;}
+function topAncestor(id){
+  let cur=id; const seen=new Set([id]);
+  for(;;){
+    const p=P(cur);
+    const nx=(p.fatherId&&P(p.fatherId))?p.fatherId:(p.motherId&&P(p.motherId))?p.motherId:null;
+    if(!nx||seen.has(nx)) return cur;
+    seen.add(nx); cur=nx;
+  }
+}
+function descendantsSet(id){
+  const s=new Set(), st=[id];
+  while(st.length){const c=st.pop(); childrenOf(c).forEach(k=>{if(!s.has(k)){s.add(k);st.push(k);}});}
+  return s;
+}
+function ancestorsSet(id){
+  const s=new Set(), st=[id];
+  while(st.length){const c=st.pop(); parentsOf(c).forEach(k=>{if(!s.has(k)){s.add(k);st.push(k);}});}
+  return s;
+}
+function linkSpouse(a,b){
+  if(!a||!b||a===b) return;
+  const pa=P(a), pb=P(b);
+  pa.spouseIds=pa.spouseIds||[]; pb.spouseIds=pb.spouseIds||[];
+  if(!pa.spouseIds.includes(b)) pa.spouseIds.push(b);
+  if(!pb.spouseIds.includes(a)) pb.spouseIds.push(a);
+}
+function assignParent(child,parId){
+  const par=P(parId);
+  if(par.gender==='f') child.motherId=parId;
+  else if(par.gender==='m') child.fatherId=parId;
+  else if(!child.fatherId) child.fatherId=parId; else child.motherId=parId;
+}
+
+/* ================= TÜRKÇE DİL BİLGİSİ ================= */
+const VOW='aeıioöuüâîû';
+function lastVowel(w){for(let i=w.length-1;i>=0;i--){const c=w[i].toLocaleLowerCase('tr');if(VOW.includes(c))return c;}return 'e';}
+function h4(w){const v=lastVowel(w);return 'aıâ'.includes(v)?'ı':'eiî'.includes(v)?'i':'ouû'.includes(v)?'u':'ü';}
+function endsVowel(w){return VOW.includes(w.slice(-1).toLocaleLowerCase('tr'));}
+const POSS_IRR={'oğul':'oğlu','çocuk':'çocuğu','damat':'damadı','bacanak':'bacanağı'};
+function possessive(w){
+  const parts=w.split(' '); const last=parts.pop();
+  const r=POSS_IRR[last]||(endsVowel(last)?last+'s'+h4(last):last+h4(last));
+  return [...parts,r].join(' ');
+}
+function genitive(w){return endsVowel(w)?w+'n'+h4(w)+'n':w+h4(w)+'n';}
+function genitiveName(n){n=n.trim();return n+"'"+(endsVowel(n)?'n'+h4(n)+'n':h4(n)+'n');}
+
+/* ================= AKRABALIK HESABI ================= */
+function ancMap(id){
+  const m=new Map([[id,{d:0,prev:null}]]), q=[id];
+  while(q.length){
+    const c=q.shift(), p=P(c); if(!p) continue;
+    for(const par of [p.fatherId,p.motherId]){
+      if(par&&P(par)&&!m.has(par)){m.set(par,{d:m.get(c).d+1,prev:c});q.push(par);}
+    }
+  }
+  return m;
+}
+function nextToward(map,c,target){let cur=c;while(map.get(cur).prev!==target)cur=map.get(cur).prev;return cur;}
+const SIB=['ağabey','abla','erkek kardeş','kız kardeş','kardeş'];
+function bloodChain(a,b){
+  if(a===b) return [];
+  const ma=ancMap(a), mb=ancMap(b); let best=null;
+  for(const [c,ia] of ma){const ib=mb.get(c); if(ib){const s=ia.d+ib.d; if(!best||s<best.s) best={c,u:ia.d,d:ib.d,s};}}
+  if(!best) return null;
+  const {c,u,d}=best, B=P(b), gb=B.gender;
+  const child=gb==='m'?'oğul':gb==='f'?'kız':'çocuk';
+  if(u===0){
+    if(d===1) return [child];
+    if(d===2) return ['torun'];
+    return [...bloodChain(a,nextToward(mb,c,b)),child];
+  }
+  const pa=nextToward(ma,c,a), pag=P(pa).gender;
+  if(d===0){
+    if(u===1) return [gb==='f'?'anne':gb==='m'?'baba':'ebeveyn'];
+    if(u===2) return [gb==='m'?'dede':gb==='f'?(pag==='f'?'anneanne':'babaanne'):'büyük ebeveyn'];
+    return [pag==='f'?'anne':'baba',...bloodChain(pa,b)];
+  }
+  if(u===1){
+    if(d===1){
+      const ya=yearOf(P(a).birth), yb=yearOf(B.birth), older=ya&&yb&&yb<ya;
+      return [gb==='m'?(older?'ağabey':'erkek kardeş'):gb==='f'?(older?'abla':'kız kardeş'):'kardeş'];
+    }
+    if(d===2) return ['yeğen'];
+    return [...bloodChain(a,nextToward(mb,c,b)),child];
+  }
+  if(u===2){
+    if(d===1){
+      if(pag==='f') return [gb==='f'?'teyze':gb==='m'?'dayı':'teyze/dayı'];
+      return [gb==='f'?'hala':gb==='m'?'amca':'amca/hala'];
+    }
+    if(d===2) return ['kuzen'];
+    return [...bloodChain(a,nextToward(mb,c,b)),child];
+  }
+  return [pag==='f'?'anne':'baba',...bloodChain(pa,b)];
+}
+function inLawOfRelative(chain,b){
+  const last=chain[chain.length-1], gb=P(b).gender, head=chain.slice(0,-1);
+  let t=null;
+  if(['oğul','kız','çocuk'].includes(last)) t=gb==='f'?'gelin':gb==='m'?'damat':null;
+  else if(['ağabey','erkek kardeş','amca','dayı'].includes(last)) t=gb==='f'?'yenge':null;
+  else if(['abla','kız kardeş','hala','teyze'].includes(last)) t=gb==='m'?'enişte':null;
+  else if(last==='baba') t=gb==='f'?'üvey anne':null;
+  else if(last==='anne') t=gb==='m'?'üvey baba':null;
+  return t?[...head,t]:[...chain,'eş'];
+}
+function spouseRelative(chain,a,b){
+  const ga=P(a).gender, gb=P(b).gender;
+  if(chain.length===1){
+    const w=chain[0];
+    if(w==='baba') return ['kayınpeder'];
+    if(w==='anne') return ['kayınvalide'];
+    if(SIB.includes(w)){ if(gb==='m') return ['kayınbirader']; if(gb==='f') return [ga==='m'?'baldız':ga==='f'?'görümce':'eşinin kız kardeşi']; }
+    if(w==='oğul') return ['üvey oğul'];
+    if(w==='kız') return ['üvey kız'];
+  }
+  return ['eş',...chain];
+}
+function relationChain(a,b){
+  if(!P(a)||!P(b)) return null;
+  const bc=bloodChain(a,b); if(bc) return bc;
+  if(spousesOf(a).includes(b)) return ['eş'];
+  for(const r of spousesOf(b)){ if(r===a) continue; const c=bloodChain(a,r); if(c&&c.length) return inLawOfRelative(c,b); }
+  for(const s of spousesOf(a)){ const c=bloodChain(s,b); if(c&&c.length) return spouseRelative(c,a,b); }
+  const ga=P(a).gender, gb=P(b).gender;
+  for(const s of spousesOf(a)) for(const r of spousesOf(b)){
+    const c=bloodChain(s,r);
+    if(c&&c.length){
+      if(c.length===1&&SIB.includes(c[0])){ if(ga==='m'&&gb==='m') return ['bacanak']; if(ga==='f'&&gb==='f') return ['elti']; }
+      return ['eş',...c,'eş'];
+    }
+  }
+  return null;
+}
+function ownedPhrase(chain){return chain.map((w,i)=>i<chain.length-1?genitive(possessive(w)):possessive(w)).join(' ');}
+function tagText(chain){
+  if(!chain||!chain.length) return '';
+  if(chain.length===1) return cap(chain[0]);
+  return cap(chain.map((w,i)=>i===0?genitive(w):i<chain.length-1?genitive(possessive(w)):possessive(w)).join(' '));
+}
+function relationSentence(a,b){
+  const chain=relationChain(a,b), A=fullName(P(a)), B=fullName(P(b));
+  if(!chain) return `<b>${esc(B)}</b> ile <b>${esc(A)}</b> arasında kayıtlı bir akrabalık bağı bulunamadı.`;
+  if(!chain.length) return 'Aynı kişi.';
+  return `<b>${esc(B)}</b>, ${esc(genitiveName(A))} <b>${esc(ownedPhrase(chain))}</b>.`;
+}
+
+/* ================= YERLEŞİM ================= */
+function buildLayout(){
+  const nodes=[], links=[], counts={}, wMemo=new Map();
+  const focus=state.focusId;
+  if(!focus||!P(focus)) return {nodes,links};
+
+  function pushNode(n){
+    const base=n.id||('add-'+n.addType);
+    counts[base]=(counts[base]||0)+1;
+    n.key=base+(counts[base]>1?'~'+counts[base]:'');
+    nodes.push(n); return n;
+  }
+  function unitOf(id){const sp=spousesOf(id);return sp.length>=2?{left:[sp[0]],right:sp.slice(1)}:{left:[],right:sp};}
+  function unitWidth(id){const u=unitOf(id);const n=1+u.left.length+u.right.length;return n*W+(n-1)*SG;}
+  function groupsOf(id){
+    const kids=childrenOf(id), sp=spousesOf(id), u=unitOf(id);
+    return [...u.left,null,...u.right].map(s=>({spouse:s,kids:kids.filter(k=>{const o=otherParent(k,id);return s===null?!(o&&sp.includes(o)):o===s;})})).filter(g=>g.kids.length);
+  }
+  function descW(id,depth,maxD,stack){
+    const key=id+'|'+depth; if(wMemo.has(key)) return wMemo.get(key);
+    const uw=unitWidth(id); let res=uw;
+    if(depth<maxD&&!stack.has(id)){
+      stack.add(id);
+      let cw=0,c=0;
+      groupsOf(id).forEach((g,gi)=>{ if(gi>0) cw+=HG*.6; g.kids.forEach(k=>{ if(c>0) cw+=HG; cw+=descW(k,depth+1,maxD,stack); c++; }); });
+      stack.delete(id);
+      if(c) res=Math.max(uw,cw);
+    }
+    wMemo.set(key,res); return res;
+  }
+  function placeDesc(id,depth,cx,maxD,stack){
+    const u=unitOf(id), order=[...u.left,id,...u.right], uw=unitWidth(id), y=depth*ROW, pos={};
+    let x=cx-uw/2+W/2; order.forEach(pid=>{pos[pid]=x;x+=W+SG;});
+    const kids=childrenOf(id), expand=depth<maxD&&!stack.has(id);
+    pushNode({kind:'person',id,x:pos[id],y,moreDown:(!expand&&kids.length)?kids.length:0});
+    const idx=order.indexOf(id);
+    order.forEach((sid,i)=>{
+      if(sid===id) return;
+      pushNode({kind:'person',id:sid,x:pos[sid],y});
+      links.push({type:'couple',a:id,b:sid,x1:pos[id],x2:pos[sid],y,adj:Math.abs(i-idx)===1});
+    });
+    if(!expand||!kids.length) return pos[id];
+    stack.add(id);
+    const gs=groupsOf(id);
+    let total=0,c=0;
+    gs.forEach((g,gi)=>{ if(gi>0) total+=HG*.6; g.kids.forEach(k=>{ if(c>0) total+=HG; total+=descW(k,depth+1,maxD,stack); c++; }); });
+    let sx=cx-total/2; c=0;
+    gs.forEach((g,gi)=>{
+      if(gi>0) sx+=HG*.6;
+      let fx,fy,startMid;
+      if(g.spouse){
+        const adj=Math.abs(order.indexOf(g.spouse)-idx)===1;
+        fx=(pos[id]+pos[g.spouse])/2;
+        if(adj){fy=y;startMid=true;} else {fy=y+H/2+16;startMid=false;}
+      } else {fx=pos[id];fy=y+H/2;startMid=false;}
+      g.kids.forEach(k=>{
+        if(c>0) sx+=HG;
+        const w=descW(k,depth+1,maxD,stack);
+        const kx=placeDesc(k,depth+1,sx+w/2,maxD,stack);
+        links.push({type:'pc',a:id,a2:g.spouse,b:k,x1:fx,y1:fy,x2:kx,y2:(depth+1)*ROW-H/2,startMid});
+        sx+=w; c++;
+      });
+    });
+    stack.delete(id);
+    return pos[id];
+  }
+
+  const maxU=state.up;
+  function ancList(id,withAdd){
+    const p=P(id), r=[];
+    if(p.fatherId&&P(p.fatherId)) r.push({id:p.fatherId}); else if(withAdd) r.push({add:'father'});
+    if(p.motherId&&P(p.motherId)) r.push({id:p.motherId}); else if(withAdd) r.push({add:'mother'});
+    return r;
+  }
+  function ancW(item,depth){
+    if(item.add||depth>=maxU) return W;
+    const ps=ancList(item.id,false); if(!ps.length) return W;
+    let s=0; ps.forEach((q,i)=>{s+=ancW(q,depth+1)+(i?HG:0);});
+    return Math.max(W,s);
+  }
+  function placeAnc(id,depth,x,withAdd){
+    if(depth>=maxU) return;
+    const ps=ancList(id,withAdd); if(!ps.length) return;
+    const ws=ps.map(q=>ancW(q,depth+1));
+    const total=ws.reduce((a,b)=>a+b,0)+HG*(ps.length-1);
+    let sx=x-total/2; const py=-(depth+1)*ROW, xs=[];
+    ps.forEach((q,i)=>{
+      const px=sx+ws[i]/2; xs.push(px);
+      if(q.add) pushNode({kind:'add',addType:q.add,target:id,x:px,y:py});
+      else {
+        pushNode({kind:'person',id:q.id,x:px,y:py,moreUp:depth+1>=maxU&&parentsOf(q.id).length>0});
+        placeAnc(q.id,depth+1,px,false);
+      }
+      sx+=ws[i]+HG;
+    });
+    const childTop=-depth*ROW-H/2;
+    if(ps.length===2){
+      const real=!!(ps[0].id&&ps[1].id);
+      links.push({type:'couple',a:ps[0].id,b:ps[1].id,x1:xs[0],x2:xs[1],y:py,adj:true,dashed:!real});
+      links.push({type:'pc',a:ps[0].id,a2:ps[1].id,b:id,x1:(xs[0]+xs[1])/2,y1:py,x2:x,y2:childTop,startMid:true,dashed:!real});
+    } else {
+      links.push({type:'pc',a:ps[0].id,b:id,x1:xs[0],y1:py+H/2,x2:x,y2:childTop,startMid:false,dashed:!!ps[0].add});
+    }
+    return {ps,xs,py};
+  }
+
+  if(state.mode==='focus'){
+    const fx=placeDesc(focus,0,0,state.down,new Set());
+    if(!spousesOf(focus).length){
+      const sx=fx+W+SG+14;
+      pushNode({kind:'add',addType:'spouse',target:focus,x:sx,y:0});
+      links.push({type:'couple',x1:fx,x2:sx,y:0,adj:true,dashed:true});
+    }
+    // "Çocuk ekle" kartı: her zaman çocukların en sağında
+    if(state.down>0){
+      const row1=nodes.filter(n=>n.y===ROW);
+      const ax=row1.length?Math.max(...row1.map(n=>n.x))+W+HG:fx;
+      pushNode({kind:'add',addType:'child',target:focus,x:ax,y:ROW});
+      links.push({type:'pc',x1:fx,y1:H/2,x2:ax,y2:ROW-H/2,startMid:false,dashed:true});
+    }
+    // Kardeşler: büyükler solda, küçükler sağda
+    const row0=nodes.filter(n=>n.y===0);
+    let left=Math.min(...row0.map(n=>n.x)), right=Math.max(...row0.map(n=>n.x));
+    const F=P(focus), fy=yearOf(F.birth), sibNodes=[];
+    const sibs=siblingsOf(focus);
+    const older=sibs.filter(s=>{const y=yearOf(P(s).birth);return fy&&y&&y<fy;}).reverse();
+    const younger=sibs.filter(s=>!older.includes(s));
+    older.forEach(s=>{left-=W+HG; sibNodes.push(pushNode({kind:'person',id:s,x:left,y:0,moreDown:childrenOf(s).length}));});
+    younger.forEach(s=>{right+=W+HG; sibNodes.push(pushNode({kind:'person',id:s,x:right,y:0,moreDown:childrenOf(s).length}));});
+    if(parentsOf(focus).length&&state.up>0){
+      right+=W+HG;
+      sibNodes.push(pushNode({kind:'add',addType:'sibling',target:focus,x:right,y:0}));
+    }
+    const top=placeAnc(focus,0,fx,true);
+    // Kardeşleri ebeveynlere bağla
+    if(top) sibNodes.forEach(n=>{
+      const S=n.id?P(n.id):{fatherId:F.fatherId,motherId:F.motherId};
+      const shared=top.ps.map(q=>!!q.id&&(q.id===S.fatherId||q.id===S.motherId));
+      const dashed=n.kind==='add';
+      if(top.ps.length===2&&shared[0]&&shared[1])
+        links.push({type:'pc',a:top.ps[0].id,a2:top.ps[1].id,b:n.id,x1:(top.xs[0]+top.xs[1])/2,y1:top.py,x2:n.x,y2:-H/2,startMid:true,dashed});
+      else { const i=shared.indexOf(true); if(i>=0) links.push({type:'pc',a:top.ps[i].id,b:n.id,x1:top.xs[i],y1:top.py+H/2,x2:n.x,y2:-H/2,startMid:false,dashed}); }
+    });
+  } else {
+    placeDesc(topAncestor(focus),0,0,40,new Set());
+  }
+  nodes.forEach(n=>{
+    if(n.id===focus) n.focus=true;
+  });
+  return {nodes,links};
+}
+
+/* ================= ÇİZİM ================= */
+function el(tag,attrs){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function pcPath(l){
+  const yb=l.startMid?l.y1+H/2:l.y1, my=yb+(l.y2-yb)/2;
+  return `M${l.x1},${l.y1} L${l.x1},${yb} C${l.x1},${my} ${l.x2},${my} ${l.x2},${l.y2}`;
+}
+function cardInner(n){
+  if(n.kind==='add'){
+    const L={father:'Baba ekle',mother:'Anne ekle',spouse:'Eş ekle',child:'Çocuk ekle',sibling:'Kardeş ekle'}[n.addType];
+    const cy=H/2-18;
+    return `<g class="card-inner"><rect class="card-bg" width="${W}" height="${H}" rx="18"/>
+      <circle class="add-circle" cx="${W/2}" cy="${cy}" r="30"/>
+      <path class="add-plus" d="M${W/2-11},${cy} h22 M${W/2},${cy-11} v22"/>
+      <text class="add-label" x="${W/2}" y="${H/2+40}">${L}</text></g>`;
+  }
+  const p=P(n.id), gc=gcls(p), cx=W/2, cy=66, r=44;
+  let s=`<g class="card-inner"><rect class="card-bg" width="${W}" height="${H}" rx="18"/>
+    <rect class="card-frame" x="6" y="6" width="${W-12}" height="${H-12}" rx="13"/>
+    <circle class="photo-halo" cx="${cx}" cy="${cy}" r="${r+8}"/>`;
+  s+=p.photo
+    ?`<image class="photo-img" href="${p.photo}" x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipCircle)"/>`
+    :portraitsOn()
+      ?`<svg class="avatar-svg${useBW(p)?' bw':''}" x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" viewBox="0 0 100 100"><g clip-path="url(#avClip)">${avatarSVG(p)}</g></svg>`
+      :`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#grad-${gc})"/><text class="initials" x="${cx}" y="${cy+1}">${esc(initials(p))}</text>`;
+  s+=`<circle class="photo-ring ring-${gc}" cx="${cx}" cy="${cy}" r="${r+3.5}"/>`;
+  s+=`<text class="name" x="${cx}" y="137">${esc(trunc(p.firstName||'İsimsiz',16))}</text>`;
+  if(p.lastName) s+=`<text class="surname" x="${cx}" y="156">${esc(trunc(p.lastName.toLocaleUpperCase('tr'),17))}</text>`;
+  const yt=yearsText(p); if(yt) s+=`<text class="years" x="${cx}" y="177">${esc(yt)}</text>`;
+  if(n.tag){
+    const t=trunc(n.tag,25), tw=Math.min(W-14,t.length*6.5+22);
+    s+=`<rect class="tag-bg" x="${cx-tw/2}" y="${H-29}" width="${tw}" height="20" rx="10"/><text class="tag-text" x="${cx}" y="${H-19}">${esc(t)}</text>`;
+  }
+  if(isDead(p)) s+=`<g class="ribbon" transform="translate(${W-28},12)"><path d="M0,0 L10,0 L10,18 L5,13 L0,18Z"/></g>`;
+  if(n.moreUp) s+=`<g class="more" transform="translate(${cx},0)"><circle r="11"/><path d="M-4.5,2.5 L0,-2.5 L4.5,2.5"/></g>`;
+  if(n.moreDown) s+=`<g class="more" transform="translate(${cx},${H})"><rect x="-18" y="-10" width="36" height="20" rx="10"/><text y="0.5">+${n.moreDown}</text></g>`;
+  return s+'</g>';
+}
+/* ================= OTOMATİK PORTRELER ================= */
+const AV={
+  skin:['#f6d7bd','#efc6a4','#e3b08a','#d29a72','#b7805a'],
+  hair:['#2b1d14','#3d2a1e','#5a3b25','#7a4f2c','#1c1c1c','#9a5f30','#4a3426'],
+  gray:['#ececec','#d6d6d6','#bdbdbd','#a3a3a3'],
+  cloth:['#3d5a80','#8d5a97','#2a9d8f','#e07a5f','#6d597a','#457b9d','#b56576','#588157','#7a6a53'],
+  bg:['#cfe3f2','#f2dfcf','#dfe9cf','#ecd5e3','#e9e3cf','#d5dcef','#f0e6d6'],
+  scarf:['#7a5c8e','#5f7f9a','#9a6b5f','#6b8a6b','#8a7a5a','#a35d6a']
+};
+function hstr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function isElder(p){
+  const y=yearOf(p.birth); if(y) return y<1960;
+  return childrenOf(p.id).some(k=>childrenOf(k).length>0);   // torunu varsa yaşlı say
+}
+const useBW=p=>isElder(p)||isDead(p);
+function avatarSVG(p){
+  const h=hstr(p.id||fullName(p)), pick=(a,s)=>a[(h>>>s)%a.length], bit=(s,m)=>(h>>>s)%m===0;
+  const elder=isElder(p), female=p.gender==='f', male=p.gender==='m';
+  const skin=pick(AV.skin,0), hair=elder?pick(AV.gray,3):pick(AV.hair,5), cloth=pick(AV.cloth,8), bg=pick(AV.bg,12), scarfC=pick(AV.scarf,14);
+  const scarf=female&&elder&&!bit(16,3);
+  const glasses=elder?!bit(17,3):bit(17,6);
+  const mustache=male&&(elder?!bit(18,3):bit(18,4));
+  const beard=male&&!elder&&bit(19,5);
+  const bald=male&&elder&&bit(20,2);
+  const brow=elder?'#7d7d7d':hair;
+  let s=`<rect width="100" height="100" fill="${bg}"/>`;
+  if(scarf) s+=`<path d="M22,52 C20,16 80,16 78,52 C80,74 70,90 50,92 C30,90 20,74 22,52Z" fill="${scarfC}"/>`;
+  else if(female){
+    s+=`<path d="M25,46 C22,18 78,18 75,46 L78,86 C66,92 34,92 22,86 Z" fill="${hair}"/>`;
+    if(elder) s+=`<circle cx="50" cy="21" r="9" fill="${hair}"/>`;
+  }
+  s+=`<path d="M8,100 C10,80 28,71 50,71 C72,71 90,80 92,100Z" fill="${cloth}"/>`;
+  s+=`<path d="M43,58 L43,72 Q50,77 57,72 L57,58Z" fill="${skin}"/><path d="M43,61 Q50,68 57,61 L57,58 L43,58Z" fill="#000" opacity=".08"/>`;
+  if(male) s+=`<path d="M41,72 L50,83 L59,72 L55.5,70.5 L50,77 L44.5,70.5Z" fill="#fff" opacity=".88"/>`;
+  else if(!scarf) s+=`<path d="M40,73 Q50,82 60,73" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>`;
+  if(scarf) s+=`<path d="M30,69 Q50,86 70,69 L67,80 Q50,93 33,80Z" fill="${scarfC}"/><path d="M30,69 Q50,86 70,69" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="1.2"/>`;
+  else s+=`<circle cx="31.5" cy="47" r="4.5" fill="${skin}"/><circle cx="68.5" cy="47" r="4.5" fill="${skin}"/>`;
+  s+=`<ellipse cx="50" cy="45" rx="18.5" ry="21.5" fill="${skin}"/>`;
+  if(beard) s+=`<path d="M31.5,47 C32.5,66 42,71 50,71 C58,71 67.5,66 68.5,47 C66,60 58,64.5 50,64.5 C42,64.5 34,60 31.5,47Z" fill="${hair}"/>`;
+  if(scarf) s+=`<path d="M28.5,42 C29,20 71,20 71.5,42 C66,30 34,30 28.5,42Z" fill="${scarfC}"/><path d="M29.5,40 C34,29 66,29 70.5,40" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.2"/>`;
+  else if(female) s+=`<path d="M31,44 C30,22 44,17 52,18 C64,19 71,27 69,46 C65,32 53,26 41,31 C36,34 33,39 31,44Z" fill="${hair}"/>`;
+  else if(bald) s+=`<path d="M31.5,47 C30.5,38 32,32 35.5,29 L36.5,41Z M68.5,47 C69.5,38 68,32 64.5,29 L63.5,41Z" fill="${hair}"/>`;
+  else if(bit(21,2)) s+=`<path d="M31,42 C29,22 42,17 51,17 C62,17 72,23 69,42 C67,33 60,28 50,29 C41,29 34,33 31,42Z" fill="${hair}"/>`;
+  else s+=`<path d="M31,43 C28,20 46,15 56,18 C66,20 72,28 69,43 C66,30 52,26 44,31 C38,34 33,38 31,43Z" fill="${hair}"/>`;
+  if(elder) s+=`<path d="M42,32.5 Q50,30.5 58,32.5 M43.5,35.5 Q50,34 56.5,35.5 M39.5,56 Q40.5,60 43,62.5 M60.5,56 Q59.5,60 57,62.5" stroke="#000" stroke-opacity=".13" stroke-width="1" fill="none"/>`;
+  s+=`<path d="M38.5,39.5 Q43,37 47,39.5 M53,39.5 Q57,37 61.5,39.5" stroke="${brow}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
+  s+=`<circle cx="43" cy="45" r="2.1" fill="#2a211c"/><circle cx="57" cy="45" r="2.1" fill="#2a211c"/><circle cx="43.7" cy="44.3" r=".6" fill="#fff"/><circle cx="57.7" cy="44.3" r=".6" fill="#fff"/>`;
+  if(glasses) s+=`<g fill="none" stroke="#2d2d2d" stroke-width="1.4"><circle cx="43" cy="45" r="5.4"/><circle cx="57" cy="45" r="5.4"/><path d="M48.4,45 L51.6,45 M37.6,44 L32,42.5 M62.4,44 L68,42.5"/></g>`;
+  s+=`<path d="M50,47.5 Q47.5,54 50.5,55" stroke="#000" stroke-opacity=".22" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+  s+=`<circle cx="39.5" cy="53.5" r="3.6" fill="#ff7a7a" opacity="${female?.22:.1}"/><circle cx="60.5" cy="53.5" r="3.6" fill="#ff7a7a" opacity="${female?.22:.1}"/>`;
+  s+=`<path d="M44.5,59.5 Q50,63.5 55.5,59.5" stroke="${female?'#b5505a':'#8b4a3c'}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  if(mustache) s+=`<path d="M42.5,58.2 Q46,54.5 50,56.6 Q54,54.5 57.5,58.2 Q54,59.6 50,58.4 Q46,59.6 42.5,58.2Z" fill="${hair}"/>`;
+  return s;
+}
+function avatarHTML(p,cls){return `<svg class="${cls||''}${useBW(p)?' bw-css':''}" viewBox="0 0 100 100" aria-hidden="true">${avatarSVG(p)}</svg>`;}
+const portraitsOn=()=>state.portraits!==false;
+
+function sigOf(n){
+  if(n.kind==='add') return 'add|'+n.addType;
+  const p=P(n.id);
+  return [p.firstName,p.lastName,p.gender,p.birth,p.death,p.deceased,p.photo?p.photo.length+p.photo.slice(-24):'',n.tag,n.moreUp,n.moreDown,portraitsOn(),useBW(p)].join('|');
+}
+function render(opts){
+  opts=opts||{};
+  const has=!!(state.focusId&&P(state.focusId));
+  $('#empty').classList.toggle('show',!has);
+  if(!has){const t=activeTree(); $('#emptyTitle').textContent=t&&t.name!==DEFAULT_TREE?`“${t.name}” henüz boş`:'Soy ağacınızı oluşturun';}
+  $('#caption').style.display=has?'':'none';
+  const {nodes,links}=buildLayout();
+  lastLayout={nodes,links};
+
+  // bağlantılar
+  linkLayer.textContent='';
+  const knots=[];
+  links.forEach(l=>{
+    if(l.type==='couple'){
+      const lo=Math.min(l.x1,l.x2), hi=Math.max(l.x1,l.x2);
+      const d=l.adj?`M${lo+W/2},${l.y} L${hi-W/2},${l.y}`:`M${lo},${l.y+H/2} L${lo},${l.y+H/2+16} L${hi},${l.y+H/2+16} L${hi},${l.y+H/2}`;
+      const e=el('path',{d,class:'couple'+(l.dashed?' dashed':'')});
+      e.dataset.a=l.a||''; e.dataset.b=l.b||'';
+      linkLayer.appendChild(e);
+      if(!l.dashed){
+        const mx=l.adj?(lo+hi)/2:(lo+hi)/2, my=l.adj?l.y:l.y+H/2+16;
+        knots.push({x:mx,y:my,a:l.a,b:l.b});
+      }
+    } else {
+      const e=el('path',{d:pcPath(l),class:'link'+(l.dashed?' dashed':'')});
+      e.dataset.a=l.a||''; e.dataset.a2=l.a2||''; e.dataset.b=l.b||'';
+      linkLayer.insertBefore(e,linkLayer.firstChild);
+    }
+  });
+  knots.forEach(k=>{
+    const g=el('g',{class:'knot',transform:`translate(${k.x},${k.y})`});
+    g.dataset.a=k.a||''; g.dataset.b=k.b||'';
+    g.innerHTML=`<circle r="10"/><path class="heart" d="M0,4 C-7,-1 -4,-7.5 0,-3.5 C4,-7.5 7,-1 0,4Z"/><path class="leaf" d="M-5,4 C-5,-3 1,-6 6,-6 C6,0 2,5 -5,4Z M-5,4 L2,-3" />`;
+    linkLayer.appendChild(g);
+  });
+
+  // kartlar
+  const keep=new Set();
+  nodes.forEach(n=>{
+    keep.add(n.key);
+    let g=nodeEls.get(n.key), isNew=false;
+    const tf=`translate(${n.x-W/2}px,${n.y-H/2}px)`;
+    if(!g){
+      g=el('g',{}); g.style.transform=tf;
+      nodeEls.set(n.key,g); cardLayer.appendChild(g); isNew=true;
+    }
+    const sig=sigOf(n);
+    if(g.dataset.sig!==sig){ g.innerHTML=cardInner(n); g.dataset.sig=sig; }
+    if(isNew) g.firstChild.classList.add('pop');
+    g.setAttribute('class',['card',n.kind==='add'?'add-card':'',n.focus?'focus':'',n.kind==='person'&&isDead(P(n.id))?'deceased':''].filter(Boolean).join(' '));
+    g.dataset.id=n.id||''; g.dataset.kind=n.kind; g.dataset.add=n.addType||''; g.dataset.target=n.target||'';
+    g.dataset.x=n.x; g.dataset.y=n.y;
+    g.style.transform=tf;
+  });
+  nodeEls.forEach((g,k)=>{ if(!keep.has(k)){ g.classList.add('leaving'); nodeEls.delete(k); setTimeout(()=>g.remove(),480);} });
+  // odak kartı en üstte görünsün
+  const fEl=[...nodeEls.values()].find(g=>g.classList.contains('focus')); if(fEl) cardLayer.appendChild(fEl);
+
+  updateChrome();
+  if(opts.frame) frame(opts.animate!==false);
+}
+
+function updateChrome(){
+  const f=P(state.focusId);
+  if(f){
+    if(state.mode==='focus') $('#caption').textContent=genitiveName(fullName(f))+' Aile Ağacı';
+    else { const r=P(topAncestor(f.id)); $('#caption').textContent=(r.lastName?r.lastName+' Soyu':genitiveName(fullName(r))+' Soyu'); }
+  }
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('active',b.dataset.mode===state.mode));
+  $('#depthBox').style.display=state.mode==='focus'?'':'none';
+  $('#portraitItem').textContent='🧑 Otomatik portreler: '+(portraitsOn()?'Açık':'Kapalı');
+  $('#backBtn').disabled=!navHistory.length;
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('active',s.dataset.theme===state.theme));
+  const tb=$('#topbar').getBoundingClientRect();
+  document.documentElement.style.setProperty('--top',(tb.bottom+12)+'px');
+}
+
+/* ================= KAMERA ================= */
+function applyCam(){viewport.setAttribute('transform',`translate(${cam.x},${cam.y}) scale(${cam.k})`);}
+function stopCamAnim(){if(camAnim){cancelAnimationFrame(camAnim);camAnim=null;}}
+function animateCam(tx,ty,tk,dur){
+  stopCamAnim();
+  const sx=cam.x,sy=cam.y,sk=cam.k,t0=performance.now();
+  const ease=t=>1-Math.pow(1-t,3);
+  const step=now=>{
+    const t=Math.min(1,(now-t0)/dur), e=ease(t);
+    cam.x=sx+(tx-sx)*e; cam.y=sy+(ty-sy)*e; cam.k=sk+(tk-sk)*e; applyCam();
+    camAnim=t<1?requestAnimationFrame(step):null;
+  };
+  camAnim=requestAnimationFrame(step);
+}
+function bounds(nodes){
+  let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;
+  nodes.forEach(n=>{a=Math.min(a,n.x-W/2);b=Math.min(b,n.y-H/2);c=Math.max(c,n.x+W/2);d=Math.max(d,n.y+H/2);});
+  return {minX:a,minY:b,maxX:c,maxY:d,w:c-a,h:d-b};
+}
+function availRect(){
+  const top=$('#topbar').getBoundingClientRect().bottom+8;
+  const right=($('#panel').classList.contains('open')&&innerWidth>900)?408:0;
+  const bottom=innerWidth>900?60:(($('#panel').classList.contains('open'))?innerHeight*.62:90);
+  return {x:0,y:top,w:innerWidth-right,h:innerHeight-top-bottom};
+}
+function frame(animate){
+  const nodes=lastLayout.nodes; if(!nodes.length) return;
+  const b=bounds(nodes), A=availRect();
+  const fn=nodes.find(n=>n.focus)||nodes[0];
+  let tx,ty,k;
+  if(state.mode==='focus'){
+    const halfW=Math.max(fn.x-b.minX,b.maxX-fn.x);
+    k=clamp(Math.min(A.w/(2*halfW+60),A.h/(b.h+60)),.3,1.05);
+    tx=fn.x; ty=(b.minY+b.maxY)/2;
+  } else {
+    k=clamp(Math.min(A.w/(b.w+60),A.h/(b.h+60)),.3,1.05);
+    tx=(b.minX+b.maxX)/2; ty=(b.minY+b.maxY)/2;
+    if(k<=.3){tx=fn.x;ty=fn.y;}
+  }
+  const nx=A.x+A.w/2-tx*k, ny=A.y+A.h/2-ty*k;
+  if(animate) animateCam(nx,ny,k,750); else {cam.x=nx;cam.y=ny;cam.k=k;applyCam();}
+}
+function zoomAt(f,mx,my){
+  const k=clamp(cam.k*f,.12,2.6), r=k/cam.k;
+  cam.x=mx-(mx-cam.x)*r; cam.y=my-(my-cam.y)*r; cam.k=k; applyCam();
+}
+
+/* ================= ETKİLEŞİM: SÜRÜKLE / YAKINLAŞTIR ================= */
+const pointers=new Map(); let drag=null, pinch=null;
+svg.addEventListener('pointerdown',e=>{
+  if(e.button!==undefined&&e.button!==0&&e.pointerType==='mouse') return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{svg.setPointerCapture(e.pointerId);}catch(_){}
+  stopCamAnim();
+  if(pointers.size===1){drag={sx:e.clientX,sy:e.clientY,cx:cam.x,cy:cam.y,moved:false,target:e.target};}
+  else if(pointers.size===2){
+    const [a,b]=[...pointers.values()];
+    pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k:cam.k,cx:cam.x,cy:cam.y,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};
+    if(drag) drag.moved=true;
+  }
+});
+svg.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pointers.size===2){
+    const [a,b]=[...pointers.values()];
+    const k=clamp(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,.12,2.6);
+    const wx=(pinch.mx-pinch.cx)/pinch.k, wy=(pinch.my-pinch.cy)/pinch.k;
+    const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    cam.k=k; cam.x=mx-wx*k; cam.y=my-wy*k; applyCam(); return;
+  }
+  if(drag){
+    const dx=e.clientX-drag.sx, dy=e.clientY-drag.sy;
+    if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;svg.classList.add('dragging');clearHL();}
+    if(drag.moved){cam.x=drag.cx+dx;cam.y=drag.cy+dy;applyCam();}
+  }
+});
+function endPointer(e){
+  if(!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if(pointers.size<2) pinch=null;
+  if(pointers.size===1){const [p]=[...pointers.values()];drag={sx:p.x,sy:p.y,cx:cam.x,cy:cam.y,moved:true,target:null};return;}
+  if(pointers.size===0&&drag){
+    const d=drag; drag=null; svg.classList.remove('dragging');
+    if(!d.moved&&e.type==='pointerup'&&d.target&&d.target.closest){
+      const card=d.target.closest('.card'); if(card&&!card.classList.contains('leaving')) onCardClick(card);
+    }
+  }
+}
+svg.addEventListener('pointerup',endPointer);
+svg.addEventListener('pointercancel',endPointer);
+svg.addEventListener('wheel',e=>{
+  e.preventDefault(); stopCamAnim();
+  const r=svg.getBoundingClientRect();
+  zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX-r.left,e.clientY-r.top);
+},{passive:false});
+$('#zIn').onclick=()=>{const A=availRect();zoomAt(1.25,A.x+A.w/2,A.y+A.h/2);};
+$('#zOut').onclick=()=>{const A=availRect();zoomAt(.8,A.x+A.w/2,A.y+A.h/2);};
+$('#zFit').onclick=()=>frame(true);
+
+/* ---- Soy çizgisini vurgula ---- */
+let hlId=null;
+svg.addEventListener('pointerover',e=>{
+  if(drag||e.pointerType==='touch') return;
+  const c=e.target.closest&&e.target.closest('.card');
+  if(c&&c.dataset.kind==='person'&&!c.classList.contains('leaving')){ if(hlId!==c.dataset.id) highlight(c.dataset.id); }
+  else clearHL();
+});
+svg.addEventListener('pointerleave',clearHL);
+function highlight(id){
+  hlId=id;
+  const set=new Set([id,...ancestorsSet(id),...descendantsSet(id)]);
+  svg.classList.add('dimmed');
+  cardLayer.querySelectorAll('.card').forEach(g=>g.classList.toggle('hl',set.has(g.dataset.id)));
+  linkLayer.querySelectorAll('.link').forEach(l=>{const d=l.dataset;l.classList.toggle('hl',set.has(d.b)&&(set.has(d.a)||set.has(d.a2)));});
+  linkLayer.querySelectorAll('.couple,.knot').forEach(l=>{const d=l.dataset;l.classList.toggle('hl',(set.has(d.a)&&set.has(d.b))||d.a===id||d.b===id);});
+}
+function clearHL(){
+  if(hlId===null) return; hlId=null;
+  svg.classList.remove('dimmed');
+  svg.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));
+}
+
+/* ================= GEZİNME ================= */
+function onCardClick(card){
+  if(card.dataset.kind==='add'){ openForm({mode:'add',rel:card.dataset.add,target:card.dataset.target}); return; }
+  const id=card.dataset.id;
+  if(state.mode!=='focus'||id!==state.focusId){
+    state.mode='focus';
+    setFocus(id,true);
+  }
+  openPanel(id);
+}
+function setFocus(id,push){
+  if(!P(id)) return;
+  if(push&&state.focusId&&state.focusId!==id&&P(state.focusId)) navHistory.push(state.focusId);
+  if(navHistory.length>60) navHistory.shift();
+  state.focusId=id; save(); clearHL();
+  render({frame:true});
+  if(panelId) openPanel(id);
+}
+$('#backBtn').onclick=()=>{
+  while(navHistory.length){const id=navHistory.pop(); if(P(id)){state.mode='focus';setFocus(id,false);return;}}
+  updateChrome();
+};
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{
+  if(state.mode===b.dataset.mode) return;
+  state.mode=b.dataset.mode; save(); render({frame:true});
+});
+function fillDepth(sel,val,key){
+  sel.innerHTML=[0,1,2,3,4,5,6].map(i=>`<option value="${i}"${i===val?' selected':''}>${i}</option>`).join('');
+  sel.onchange=()=>{state[key]=+sel.value;save();render({frame:true});};
+}
+/* ---- Tema ---- */
+function setTheme(t){state.theme=t;document.body.dataset.theme=t;save();updateChrome();}
+document.querySelectorAll('.swatch').forEach(s=>s.onclick=()=>setTheme(s.dataset.theme));
+
+/* ---- Arama ---- */
+const norm=s=>String(s||'').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g,c=>({'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'}[c]));
+const searchIn=$('#searchIn'), results=$('#results');
+function miniAv(p){return `<span class="mini-av g-${gcls(p)}">${p.photo?`<img src="${p.photo}" alt="">`:portraitsOn()?avatarHTML(p):esc(initials(p))}</span>`;}
+searchIn.addEventListener('input',()=>{
+  const q=norm(searchIn.value.trim());
+  if(!q){results.classList.remove('show');return;}
+  const res=allPeople().filter(p=>norm(fullName(p)).includes(q)).sort((a,b)=>fullName(a).localeCompare(fullName(b),'tr')).slice(0,8);
+  results.innerHTML=res.map((p,i)=>`<div class="res${i===0?' sel':''}" data-go="${p.id}">${miniAv(p)}${esc(fullName(p))}<small>${esc(yearsText(p))}</small></div>`).join('')||'<div class="res empty">Sonuç bulunamadı</div>';
+  results.classList.add('show');
+});
+searchIn.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){const f=results.querySelector('[data-go]'); if(f) goFromSearch(f.dataset.go);}
+  if(e.key==='Escape'){searchIn.value='';results.classList.remove('show');searchIn.blur();}
+});
+results.addEventListener('click',e=>{const r=e.target.closest('[data-go]'); if(r) goFromSearch(r.dataset.go);});
+function goFromSearch(id){searchIn.value='';results.classList.remove('show');searchIn.blur();state.mode='focus';setFocus(id,true);openPanel(id);}
+
+/* ---- Menü ---- */
+$('#menuBtn').onclick=e=>{e.stopPropagation();$('#menu').classList.toggle('show');};
+$('#treeBtn').onclick=e=>{e.stopPropagation();$('#menu').classList.remove('show');$('#treeMenu').classList.toggle('show');};
+document.addEventListener('click',e=>{
+  const wrap=e.target.closest('.menu-wrap');
+  document.querySelectorAll('.menu.show').forEach(m=>{ if(!wrap||!wrap.contains(m)) m.classList.remove('show'); });
+  if(!e.target.closest('.search')) results.classList.remove('show');
+});
+$('#menu').addEventListener('click',e=>{
+  const b=e.target.closest('[data-m]'); if(!b) return;
+  $('#menu').classList.remove('show');
+  ({save:()=>saveNow(false),saveas:()=>saveNow(true),open:openFile,backups:openBackups,sample:loadSample,newtree:createTreeFlow,clear:clearPeople,portraits:togglePortraits})[b.dataset.m]();
+});
+$('#treeMenu').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tree],[data-tm]'); if(!b) return;
+  $('#treeMenu').classList.remove('show');
+  if(b.dataset.tree){ if(b.dataset.tree!==activeId){ switchTree(b.dataset.tree).then(()=>toast(`“${activeTree().name}” açıldı`)); } return; }
+  ({new:createTreeFlow,rename:renameTreeFlow,delete:deleteTreeFlow})[b.dataset.tm]();
+});
+$('#saveBtn').onclick=()=>saveNow(false);
+$('#emptyOpen').onclick=openFile;
+$('#emptyNewTree').onclick=createTreeFlow;
+async function loadSample(){
+  const s=makeSample();
+  const t=newTreeObj('Örnek Aile (Yılmaz)',s.people,s.focusId);
+  t.savedHash=hashOf(s.people);
+  await switchTree(t.id,null);
+  toast('Örnek aile ayrı bir soy ağacı olarak açıldı');
+}
+async function clearPeople(){
+  const n=allPeople().length; if(!n){toast('Ağaç zaten boş.');return;}
+  if(!confirm(`“${activeTree().name}” ağacındaki ${n} kişinin tamamı silinecek.\nSilmeden önce otomatik yedek alınır; gerekirse “Yedek geçmişi”nden geri getirebilirsiniz.\n\nDevam edilsin mi?`)) return;
+  await addBackup('Tüm kişiler silinmeden önce otomatik yedek');
+  state.people={}; state.focusId=null; navHistory.length=0;
+  closePanel(); save(); render(); toast('Tüm kişiler silindi');
+}
+$('#addBtn').onclick=()=>openForm({mode:'add',rel:null});
+$('#emptyAdd').onclick=()=>openForm({mode:'add',rel:null});
+$('#emptySample').onclick=loadSample;
+
+/* ================= KİŞİ PANELİ ================= */
+const panel=$('#panel');
+function openPanel(id){
+  panelId=id; renderPanel();
+  const was=panel.classList.contains('open');
+  panel.classList.add('open');
+  if(!was) frame(true);
+}
+function closePanel(){
+  const was=panel.classList.contains('open');
+  panelId=null; panel.classList.remove('open');
+  if(was&&lastLayout.nodes.length) frame(true);
+}
+function renderPanel(){
+  const p=P(panelId); if(!p){closePanel();return;}
+  const gc=gcls(p), age=ageText(p);
+  const chip=id=>{const q=P(id);return `<button class="chip" data-go="${id}">${miniAv(q)}${esc(fullName(q))}</button>`;};
+  const fam=(label,ids)=>ids.length?`<div class="fam"><div class="fam-label">${label}</div><div class="chips">${ids.map(chip).join('')}</div></div>`:'';
+  const father=p.fatherId&&P(p.fatherId)?[p.fatherId]:[], mother=p.motherId&&P(p.motherId)?[p.motherId]:[];
+  const sibs=siblingsOf(p.id), kids=childrenOf(p.id), sps=spousesOf(p.id);
+  const info=[];
+  const birth=[p.birth,p.birthPlace].filter(Boolean).join(', ');
+  if(birth) info.push(['Doğum',birth]);
+  if(p.death) info.push(['Vefat',p.death]); else if(p.deceased) info.push(['Vefat','Vefat etti']);
+  if(p.occupation) info.push(['Meslek',p.occupation]);
+  const g=p.gender==='m'?'Erkek':p.gender==='f'?'Kadın':''; if(g) info.push(['Cinsiyet',g]);
+  const others=allPeople().filter(o=>o.id!==p.id).sort((a,b)=>fullName(a).localeCompare(fullName(b),'tr'));
+  panel.innerHTML=`
+    <div class="p-hero">
+      <button class="p-close" data-act="close" title="Kapat">✕</button>
+      <div class="p-photo g-${gc}${isDead(p)?' dead':''}">${p.photo?`<img src="${p.photo}" alt="">`:portraitsOn()?avatarHTML(p,'p-svg'):`<div class="p-av">${esc(initials(p))}</div>`}</div>
+      <h2>${esc(fullName(p))}</h2>
+      ${yearsText(p)?`<div class="p-years">${esc(yearsText(p))}</div>`:''}
+      ${age?`<div class="p-age">${esc(age)}</div>`:''}
+    </div>
+    <div class="p-body">
+      ${info.length?`<div class="p-sec"><h4>Bilgiler</h4><dl class="info">${info.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`:''}
+      ${p.notes?`<div class="p-sec"><h4>Hayat Hikâyesi / Notlar</h4><div class="notes">${esc(p.notes)}</div></div>`:''}
+      <div class="p-sec"><h4>Aile</h4>
+        ${fam('Baba',father)}${fam('Anne',mother)}${fam(sps.length>1?'Eşleri':'Eşi',sps)}${fam('Kardeşleri',sibs)}${fam('Çocukları',kids)}
+        ${!father.length&&!mother.length&&!sps.length&&!sibs.length&&!kids.length?'<div class="fam-label">Henüz aile bağlantısı yok.</div>':''}
+      </div>
+      <div class="p-sec"><h4>Ekle</h4>
+        <div class="actions">
+          ${!father.length?'<button class="btn" data-act="father">＋ Baba</button>':''}
+          ${!mother.length?'<button class="btn" data-act="mother">＋ Anne</button>':''}
+          <button class="btn" data-act="spouse">＋ Eş</button>
+          <button class="btn" data-act="child">＋ Çocuk</button>
+          ${(father.length||mother.length)?'<button class="btn" data-act="sibling">＋ Kardeş</button>':''}
+        </div>
+      </div>
+      ${others.length?`<div class="p-sec relbox"><h4>Akrabalık Hesapla</h4>
+        <select id="relSel"><option value="">Bir kişi seçin…</option>${others.map(o=>`<option value="${o.id}">${esc(fullName(o))}</option>`).join('')}</select>
+        <div class="relres" id="relRes"></div></div>`:''}
+      <div class="p-sec actions">
+        <button class="btn primary" data-act="edit">✎ Düzenle</button>
+        <button class="btn danger" data-act="delete">🗑 Sil</button>
+      </div>
+    </div>`;
+  const rs=panel.querySelector('#relSel');
+  if(rs) rs.onchange=()=>{const r=panel.querySelector('#relRes'); if(!rs.value){r.classList.remove('show');return;} r.innerHTML=relationSentence(p.id,rs.value); r.classList.add('show');};
+}
+panel.addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]');
+  if(go){state.mode='focus';setFocus(go.dataset.go,true);openPanel(go.dataset.go);return;}
+  const a=e.target.closest('[data-act]'); if(!a) return;
+  const act=a.dataset.act;
+  if(act==='close') closePanel();
+  else if(act==='edit') openForm({mode:'edit',id:panelId});
+  else if(act==='delete') deletePerson(panelId);
+  else openForm({mode:'add',rel:act,target:panelId});
+});
+
+/* ================= FORM ================= */
+const modalBack=$('#modalBack'), modal=$('#modal');
+let formPhoto=null;
+function closeModal(){modalBack.classList.remove('show');}
+modalBack.addEventListener('pointerdown',e=>{if(e.target===modalBack) closeModal();});
+
+function openForm(opts){
+  const editing=opts.mode==='edit';
+  const T=opts.target?P(opts.target):null;
+  let p;
+  if(editing) p=P(opts.id);
+  else {
+    const def={};
+    if(opts.rel==='father'){def.gender='m';def.lastName=T.lastName;}
+    if(opts.rel==='mother'){def.gender='f';}
+    if(opts.rel==='spouse'){def.gender=T.gender==='m'?'f':T.gender==='f'?'m':'';}
+    if(opts.rel==='sibling'){def.lastName=T.lastName;}
+    if(opts.rel==='child'){
+      const sp=spousesOf(T.id).map(P);
+      const dad=T.gender==='m'?T:sp.find(s=>s.gender==='m');
+      def.lastName=(dad||T).lastName;
+    }
+    p=blankPerson(def);
+  }
+  formPhoto=p.photo||'';
+  const titles={father:'Baba Ekle',mother:'Anne Ekle',spouse:'Eş Ekle',child:'Çocuk Ekle',sibling:'Kardeş Ekle'};
+  const title=editing?'Kişiyi Düzenle':opts.rel?`${titles[opts.rel]} — ${esc(fullName(T))}`:'Yeni Kişi';
+  const sorted=allPeople().sort((a,b)=>fullName(a).localeCompare(fullName(b),'tr'));
+  let existing='';
+  if(!editing&&opts.rel){
+    const cand=sorted.filter(o=>o.id!==T.id);
+    if(cand.length) existing=`<div class="existing full"><label>Kayıtlı bir kişiyi bağla (isteğe bağlı)
+      <select id="f_existing"><option value="">— Yeni kişi oluştur —</option>${cand.map(o=>`<option value="${o.id}">${esc(fullName(o))}${yearsText(o)?' ('+esc(yearsText(o))+')':''}</option>`).join('')}</select></label></div>`;
+  }
+  let otherPar='';
+  if(!editing&&opts.rel==='child'){
+    const sp=spousesOf(T.id);
+    otherPar=`<label class="full">Diğer ebeveyn
+      <select id="f_other">${sp.map((s,i)=>`<option value="${s}"${i===0?' selected':''}>${esc(fullName(P(s)))}</option>`).join('')}<option value="">Bilinmiyor / kayıtlı değil</option></select></label>`;
+  }
+  let parentSel='';
+  if(editing){
+    const desc=descendantsSet(p.id);
+    const opt=(sel,filterG)=>'<option value="">— Yok —</option>'+sorted.filter(o=>o.id!==p.id&&!desc.has(o.id)&&o.gender!==filterG).map(o=>`<option value="${o.id}"${o.id===sel?' selected':''}>${esc(fullName(o))}</option>`).join('');
+    parentSel=`<label>Baba<select id="f_father">${opt(p.fatherId,'f')}</select></label><label>Anne<select id="f_mother">${opt(p.motherId,'m')}</select></label>`;
+  }
+  const gc=gcls(p);
+  modal.innerHTML=`
+    <h3>${title}</h3>
+    <div class="form" id="form">
+      ${existing}
+      <div class="full photo-pick newonly">
+        <div class="photo-prev g-${gc}" id="f_prev">${formPhoto?`<img src="${formPhoto}">`:esc(initials(p))}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn" id="f_photoBtn">📷 Fotoğraf seç</button>
+          <button type="button" class="btn" id="f_photoDel"${formPhoto?'':' style="display:none"'}>Kaldır</button>
+          <input type="file" id="f_photo" accept="image/*" hidden>
+        </div>
+      </div>
+      <label class="newonly">Ad *<input type="text" id="f_first" value="${esc(p.firstName)}"></label>
+      <label class="newonly">Soyad<input type="text" id="f_last" value="${esc(p.lastName)}"></label>
+      <div class="full newonly"><div class="radios">
+        <label><input type="radio" name="f_g" value="m"${p.gender==='m'?' checked':''}> Erkek</label>
+        <label><input type="radio" name="f_g" value="f"${p.gender==='f'?' checked':''}> Kadın</label>
+        <label><input type="radio" name="f_g" value=""${!p.gender?' checked':''}> Belirtilmemiş</label>
+      </div></div>
+      <label class="newonly">Doğum tarihi<input type="text" id="f_birth" placeholder="örn. 1948 veya 12.03.1948" value="${esc(p.birth)}"></label>
+      <label class="newonly">Doğum yeri<input type="text" id="f_place" value="${esc(p.birthPlace)}"></label>
+      <label class="newonly check"><input type="checkbox" id="f_dead"${isDead(p)?' checked':''}> Vefat etti</label>
+      <label class="newonly" id="f_deathWrap"${isDead(p)?'':' style="display:none"'}>Ölüm tarihi<input type="text" id="f_death" placeholder="örn. 2010" value="${esc(p.death)}"></label>
+      <label class="full newonly">Meslek<input type="text" id="f_job" value="${esc(p.occupation)}"></label>
+      ${otherPar}${parentSel}
+      <label class="full newonly">Hayat hikâyesi / notlar<textarea id="f_notes">${esc(p.notes)}</textarea></label>
+    </div>
+    <div class="err" id="f_err"></div>
+    <div class="modal-foot"><button class="btn" id="f_cancel">İptal</button><button class="btn primary" id="f_save">Kaydet</button></div>`;
+  modalBack.classList.add('show');
+  const q=s=>modal.querySelector(s);
+  setTimeout(()=>q('#f_first').focus(),60);
+  const ex=q('#f_existing'); if(ex) ex.onchange=()=>q('#form').classList.toggle('use-existing',!!ex.value);
+  q('#f_dead').onchange=()=>{q('#f_deathWrap').style.display=q('#f_dead').checked?'':'none';};
+  q('#f_photoBtn').onclick=()=>q('#f_photo').click();
+  q('#f_photoDel').onclick=()=>{formPhoto='';q('#f_prev').textContent=initials({firstName:q('#f_first').value,lastName:q('#f_last').value});q('#f_photoDel').style.display='none';};
+  q('#f_photo').onchange=async()=>{
+    const f=q('#f_photo').files[0]; if(!f) return;
+    try{formPhoto=await readPhoto(f);q('#f_prev').innerHTML=`<img src="${formPhoto}">`;q('#f_photoDel').style.display='';}
+    catch(e){q('#f_err').textContent='Fotoğraf okunamadı.';}
+  };
+  modal.querySelectorAll('input[name=f_g]').forEach(r=>r.onchange=()=>{q('#f_prev').className='photo-prev g-'+(r.value==='m'?'m':r.value==='f'?'f':'u');});
+  q('#f_cancel').onclick=closeModal;
+  q('#f_save').onclick=()=>submitForm(opts);
+  modal.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type==='text') submitForm(opts);};
+}
+function submitForm(opts){
+  const q=s=>modal.querySelector(s), err=q('#f_err');
+  const editing=opts.mode==='edit';
+  const exId=q('#f_existing')?q('#f_existing').value:'';
+  let pid;
+  if(exId){ pid=exId; }
+  else {
+    const first=q('#f_first').value.trim();
+    if(!first){err.textContent='Lütfen ad girin.';q('#f_first').focus();return;}
+    const dead=q('#f_dead').checked;
+    const data={firstName:first,lastName:q('#f_last').value.trim(),gender:modal.querySelector('input[name=f_g]:checked').value,
+      birth:q('#f_birth').value.trim(),birthPlace:q('#f_place').value.trim(),deceased:dead,death:dead?q('#f_death').value.trim():'',
+      occupation:q('#f_job').value.trim(),notes:q('#f_notes').value.trim(),photo:formPhoto||''};
+    if(editing){ Object.assign(P(opts.id),data); pid=opts.id; }
+    else { const np=blankPerson(data); state.people[np.id]=np; pid=np.id; }
+  }
+  if(editing){
+    const p=P(pid), fa=q('#f_father').value||null, mo=q('#f_mother').value||null;
+    p.fatherId=fa; p.motherId=mo;
+    if(fa&&mo) linkSpouse(fa,mo);
+  } else if(opts.rel){
+    const msg=linkRelation(opts.rel,opts.target,pid,q('#f_other')?q('#f_other').value:'');
+    if(msg){ if(!exId) delete state.people[pid]; err.textContent=msg; return; }
+  }
+  closeModal(); save();
+  if(!state.focusId||!P(state.focusId)||(!editing&&!opts.rel)){ state.mode='focus'; setFocus(pid,true); openPanel(pid); }
+  else { render({frame:!editing}); if(panelId) renderPanel(); }
+  toast(editing?'Değişiklikler kaydedildi':'Kişi eklendi');
+}
+function linkRelation(rel,t,pid,other){
+  if(pid===t) return 'Kişi kendisiyle ilişkilendirilemez.';
+  const T=P(t), N=P(pid);
+  if((rel==='father'||rel==='mother')&&descendantsSet(t).has(pid)) return 'Bu kişi zaten onun torunu/çocuğu; ebeveyn yapılamaz.';
+  if(rel==='child'&&ancestorsSet(t).has(pid)) return 'Bu kişi onun atası; çocuk yapılamaz.';
+  switch(rel){
+    case 'father': T.fatherId=pid; if(T.motherId&&P(T.motherId)) linkSpouse(pid,T.motherId); break;
+    case 'mother': T.motherId=pid; if(T.fatherId&&P(T.fatherId)) linkSpouse(pid,T.fatherId); break;
+    case 'spouse': linkSpouse(t,pid); break;
+    case 'child': assignParent(N,t); if(other&&other!==pid) assignParent(N,other); break;
+    case 'sibling': N.fatherId=T.fatherId; N.motherId=T.motherId; break;
+  }
+  return null;
+}
+function readPhoto(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const S=320, c=document.createElement('canvas'); c.width=c.height=S;
+        const m=Math.min(img.width,img.height), sx=(img.width-m)/2, sy=(img.height-m)*.3;
+        c.getContext('2d').drawImage(img,sx,sy,m,m,0,0,S,S);
+        res(c.toDataURL('image/jpeg',.85));
+      };
+      img.onerror=rej; img.src=fr.result;
+    };
+    fr.onerror=rej; fr.readAsDataURL(file);
+  });
+}
+function deletePerson(id){
+  const p=P(id); if(!p) return;
+  if(!confirm(`“${fullName(p)}” silinsin mi?\nBu işlem geri alınamaz.`)) return;
+  const near=[...spousesOf(id),...childrenOf(id),...parentsOf(id),...siblingsOf(id)];
+  allPeople().forEach(o=>{
+    if(o.fatherId===id) o.fatherId=null;
+    if(o.motherId===id) o.motherId=null;
+    o.spouseIds=(o.spouseIds||[]).filter(s=>s!==id);
+  });
+  delete state.people[id];
+  for(let i=navHistory.length-1;i>=0;i--) if(navHistory[i]===id) navHistory.splice(i,1);
+  if(state.focusId===id) state.focusId=near.find(x=>P(x))||(allPeople()[0]||{}).id||null;
+  closePanel(); save(); render({frame:true});
+  toast('Kişi silindi');
+}
+
+/* ================= İÇE / DIŞA AKTARMA ================= */
+function download(blob,name){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+const today=()=>new Date().toISOString().slice(0,10);
+$('#importFile').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{
+    const data=JSON.parse(await f.text());
+    const t=await loadDataAsTree(data,f.name.replace(/\.json$/i,''),null);
+    toast(`“${t.name}” açıldı`);
+  }catch(_){ toast('Dosya okunamadı: geçerli bir soy ağacı kaydı değil.',true); }
+};
+
+$('#pngBtn').onclick=exportPNG;
+async function exportPNG(){
+  const nodes=lastLayout.nodes.filter(n=>n.kind==='person'); if(!nodes.length) return;
+  toast('Resim hazırlanıyor…');
+  const b=bounds(nodes), pad=80, titleH=120;
+  const w=Math.ceil(b.w+pad*2), h=Math.ceil(b.h+pad*2+titleH);
+  const clone=svg.cloneNode(true);
+  clone.querySelectorAll('.leaving,.add-card').forEach(e=>e.remove());
+  clone.querySelectorAll('.link.dashed,.couple.dashed').forEach(e=>e.remove());
+  clone.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  clone.querySelectorAll('.card').forEach(g=>{g.setAttribute('transform',`translate(${g.dataset.x-W/2},${g.dataset.y-H/2})`);g.style.transform='';});
+  clone.querySelectorAll('.pop').forEach(e=>e.classList.remove('pop'));
+  clone.removeAttribute('class'); clone.removeAttribute('id'); clone.removeAttribute('style');
+  clone.querySelector('#viewport').setAttribute('transform',`translate(${pad-b.minX},${pad+titleH-b.minY})`);
+  clone.setAttribute('xmlns',SVGNS); clone.setAttribute('width',w); clone.setAttribute('height',h); clone.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const cs=getComputedStyle(document.body);
+  const vars=THEME_VARS.map(v=>`${v}:${cs.getPropertyValue(v).trim()};`).join('');
+  const st=document.createElementNS(SVGNS,'style');
+  st.textContent=`svg{${vars}}\n${$('#svgStyles').textContent}\n*{animation:none!important;transition:none!important}`;
+  clone.insertBefore(st,clone.firstChild);
+  const bg=el('rect',{width:w,height:h,fill:'url(#bgGrad)'});
+  clone.insertBefore(bg,clone.querySelector('#viewport'));
+  const f=P(state.focusId);
+  const titleTxt=state.mode==='focus'?genitiveName(fullName(f))+' Aile Ağacı':$('#caption').textContent;
+  const t1=el('text',{x:w/2,y:pad+30,class:'title-main'}); t1.textContent=titleTxt;
+  const t2=el('text',{x:w/2,y:pad+62,class:'title-sub'}); t2.textContent=new Date().toLocaleDateString('tr-TR',{year:'numeric',month:'long',day:'numeric'}).toLocaleUpperCase('tr');
+  clone.insertBefore(t2,clone.querySelector('#viewport')); clone.insertBefore(t1,t2);
+  const data=new XMLSerializer().serializeToString(clone);
+  const url=URL.createObjectURL(new Blob([data],{type:'image/svg+xml;charset=utf-8'}));
+  try{
+    const img=new Image();
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url;});
+    const scale=Math.min(2,14000/Math.max(w,h));
+    const c=document.createElement('canvas'); c.width=Math.round(w*scale); c.height=Math.round(h*scale);
+    const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,c.width,c.height);
+    c.toBlob(bl=>{ if(bl){download(bl,`${safeName(activeTree()&&activeTree().name)}-${today()}.png`);toast('Resim indirildi');} else toast('Resim oluşturulamadı',true); },'image/png');
+  }catch(e){ toast('Resim oluşturulamadı',true); }
+  finally{ URL.revokeObjectURL(url); }
+}
+
+/* ================= DİĞER ================= */
+let toastT;
+function toast(msg,bad){
+  const t=$('#toast'); t.textContent=msg; t.classList.toggle('bad',!!bad); t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),bad?4200:2200);
+}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&(e.key==='s'||e.key==='S')){e.preventDefault();saveNow(e.shiftKey);return;}
+  if(e.key==='Escape'){ if(modalBack.classList.contains('show')) closeModal(); else if(panelId) closePanel(); }
+  if(e.altKey&&e.key==='ArrowLeft') $('#backBtn').click();
+  if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();searchIn.focus();}
+});
+let rsT; addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{updateChrome();frame(false);},150);});
+
+addEventListener('beforeunload',e=>{ if(allPeople().length&&isDirty()){e.preventDefault();e.returnValue='';} });
+
+/* ================= BAŞLAT ================= */
+(async function init(){
+  try{await DB.open();}catch(e){}
+  let lib=null, ls=null;
+  try{lib=await DB.get('library');}catch(e){}
+  try{ls=JSON.parse(localStorage.getItem(STORE));}catch(e){}
+  if(!lib&&ls&&ls.trees) lib=ls;
+  const applySettings=s=>{ if(!s) return; ['theme','mode','up','down','portraits'].forEach(k=>{ if(s[k]!=null) state[k]=s[k]; }); };
+  if(lib&&lib.trees&&Object.keys(lib.trees).length){
+    trees=lib.trees; activeId=trees[lib.activeId]?lib.activeId:Object.keys(trees)[0];
+    applySettings(lib);
+  } else {
+    // Eski (tek ağaçlı) sürümden verileri taşı
+    let s=null;
+    try{s=await DB.get('current');}catch(e){}
+    if(!s&&ls&&ls.people) s=ls;
+    applySettings(s);
+    let people=(s&&s.people)||{};
+    if(s&&!s.v2&&Object.keys(people).length&&Object.keys(people).every(id=>/^s\d+$/.test(id))) people={};
+    const t=newTreeObj(DEFAULT_TREE,people,s&&s.focusId);
+    try{const sh=await DB.get('savedHash'); if(sh!=null&&Object.keys(people).length) t.savedHash=sh;}catch(e){}
+    try{const fh=await DB.get('fileHandle'); if(fh) await DB.set('fileHandle:'+t.id,fh);}catch(e){}
+    activeId=t.id;
+  }
+  const at=activeTree(); state.people=at.people||{}; state.focusId=at.focusId;
+  try{fileHandle=(await DB.get('fileHandle:'+activeId))||null;}catch(e){}
+  document.body.dataset.theme=state.theme;
+  fillDepth($('#upSel'),state.up,'up'); fillDepth($('#downSel'),state.down,'down');
+  save();
+  render();
+  frame(false);
+})();
+})();
+</script>
+</body>
+</html>
